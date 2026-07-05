@@ -761,7 +761,19 @@ def _deobfuscated_filename(url, index):
     return f"{index:05d}_{digest}_{name}"
 
 
-def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, max_save=500):
+def _looks_low_value_for_deobf(url, content):
+    """Skip expensive beautify/deobf for bundles that rarely improve security signal."""
+    lower_url = str(url or "").lower()
+    if re.search(r"(?:^|/)(?:core-)?strings-[a-z]{2}(?:-[a-z]{2})?-resjson\.", lower_url):
+        return True
+    if re.search(r"/(?:locale|locales|i18n|l10n)/|(?:^|[-_.])(?:locale|i18n|l10n)(?:[-_.]|$)", lower_url):
+        return True
+    if len(content or "") > 3_000_000:
+        return True
+    return False
+
+
+def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, max_save=500, max_items=None):
     """Apply safe static deobfuscation and return scan contents keyed by original URLs."""
     deobf_dir = Path(js_output) / "deobfuscated"
     deobf_dir.mkdir(parents=True, exist_ok=True)
@@ -772,8 +784,18 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
     summary_lines = []
     saved = 0
     changed = 0
+    processed = 0
+    skipped_low_value = 0
+    skipped_limit = 0
 
     for index, (url, content) in enumerate(js_contents.items(), 1):
+        if _looks_low_value_for_deobf(url, content):
+            skipped_low_value += 1
+            continue
+        if max_items is not None and processed >= max_items:
+            skipped_limit += 1
+            continue
+        processed += 1
         try:
             new_content, transforms = deobfuscate_content(content, url=url, aggressive=aggressive)
         except Exception as exc:
@@ -796,8 +818,15 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
             f"  saved: {saved_path or 'not saved; max_save reached'}"
         )
 
+    if skipped_low_value:
+        summary_lines.append(f"[SKIP] Low-value/large JS skipped for memory safety: {skipped_low_value}")
+    if skipped_limit:
+        summary_lines.append(f"[SKIP] Max deobfuscation item limit reached; analyzed raw instead: {skipped_limit}")
+
     _atomic_write_text(summary_path, "\n\n".join(summary_lines))
     log("OK", f"Deobfuscated JS: {G}{BR}{changed}{RS} changed, {G}{saved}{RS} saved -> {CY}{summary_path}{RS}")
+    if skipped_low_value or skipped_limit:
+        log("INFO", f"Memory-safe deobf skipped {DM}{skipped_low_value + skipped_limit}{RS} JS files; they remain in raw analysis")
     return transformed_contents, str(summary_path), changed, saved
 
 
@@ -3035,6 +3064,9 @@ def step_js_analysis(ctx):
         # Beautify/deobfuscate first so secrets, endpoints, and DOM checks inspect readable code.
         if _ask_yn("Beautify/deobfuscate fetched JS before secrets/endpoints analysis?", "y"):
             aggressive_deobf = _ask_yn("Use aggressive static string-join cleanup? (can change formatting)", "n")
+            default_deobf_items = min(1000, len(js_contents))
+            max_deobf_items = _ask_int("Max JS files to beautify/deobfuscate (0=all)", default_deobf_items)
+            max_deobf_items = None if max_deobf_items == 0 else max_deobf_items
             max_deobf_save = _ask_int("Max deobfuscated files to save", 500)
             max_deobf_save = 1000000 if max_deobf_save == 0 else max_deobf_save
             js_contents, _, changed_deobf, _ = _run_static_deobfuscation(
@@ -3043,6 +3075,7 @@ def step_js_analysis(ctx):
                 target,
                 aggressive=aggressive_deobf,
                 max_save=max_deobf_save,
+                max_items=max_deobf_items,
             )
             log("OK", f"Beautify/deobfuscation complete: {G}{BR}{changed_deobf}{RS} transformed JS entries will be used for analysis")
 

@@ -131,6 +131,26 @@ class JSParallelCheckpointTests(unittest.TestCase):
             self.assertEqual(len(saved_files), 1)
             self.assertIn("https://example.test/api", saved_files[0].read_text())
 
+    def test_static_deobfuscation_skips_low_value_locale_bundles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            js_contents = {
+                "https://example.test/strings-es-ES-resjson.1234.chunk.js": "const api = atob('aHR0cHM6Ly9leGFtcGxlLnRlc3QvYXBp');",
+            }
+
+            merged, summary_path, changed, saved = _run_static_deobfuscation(
+                js_contents,
+                tmp,
+                "example.test",
+                aggressive=False,
+                max_save=10,
+                max_items=100,
+            )
+
+            self.assertEqual(changed, 0)
+            self.assertEqual(saved, 0)
+            self.assertEqual(merged, js_contents)
+            self.assertIn("Low-value/large JS skipped", Path(summary_path).read_text())
+
     def test_extract_content_type_js_urls(self):
         lines = [
             "https://example.test/app [200] [application/javascript]",
@@ -397,7 +417,7 @@ class JSParallelCheckpointTests(unittest.TestCase):
             (output_dir / "js_files.txt").write_text("https://example.test/app.js\n")
 
             with patch("jshunter.cli._ask_yn", side_effect=[True, True, True, True, False, False, False, False]), \
-                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1, 10]), \
+                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1, 1, 10]), \
                  patch("jshunter.cli._ask", return_value="example.test"), \
                  patch("jshunter.cli._run_pipe", return_value=["https://example.test/app.js"]), \
                  patch("jshunter.cli.JSFetcher", FakeFetcher), \
