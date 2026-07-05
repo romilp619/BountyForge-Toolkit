@@ -1,0 +1,376 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from jshunter.analyzer import JSAnalyzer
+from jshunter.cli import (
+    _analyze_js_parallel_checkpoint,
+    _extract_content_type_js_urls,
+    _extract_hidden_params_from_js,
+    _generate_hidden_param_urls,
+    _run_static_deobfuscation,
+    step_categorize,
+    step_js_analysis,
+)
+
+
+class FakeAnalyzer:
+    def analyze_one(self, url, content):
+        return {
+            "url": url,
+            "secrets": [{
+                "type": "Demo Secret",
+                "severity": "HIGH",
+                "confidence": "HIGH",
+                "line": 1,
+                "value": "abcdefghijklmnopqrstuvwxyz1234567890",
+            }],
+            "endpoints": [f"{url}/api/test"],
+            "frameworks": [],
+            "dom_xss": {
+                "flows": [{
+                    "severity": "HIGH",
+                    "source": "location",
+                    "sink": "innerHTML",
+                }]
+            },
+            "source_maps": [],
+            "takeover": [],
+            "subdomains": [],
+        }
+
+
+class JSParallelCheckpointTests(unittest.TestCase):
+    def test_postmessage_setimmediate_polyfill_is_not_dom_xss_flow(self):
+        content = '''
+            setImmediate=function(t){"function"!=typeof t&&(t=new Function(""+t));
+            var o="setImmediate$"+Math.random()+"$";
+            window.addEventListener("message",p,!1);
+            return function(e){window.postMessage(o+e,"*")};
+            var r=new MessageChannel;
+            r.port1.onmessage=function(t){d(t.data)};
+            r.port2.postMessage(0);
+        '''
+
+        dom = JSAnalyzer()._analyze_dom_xss(content)
+
+        self.assertTrue(dom["sources"])
+        self.assertTrue(dom["sinks"])
+        self.assertEqual(dom["flows"], [])
+
+    def test_real_postmessage_to_location_flow_still_reports(self):
+        content = '''
+            window.addEventListener("message", function(event) {
+                var next = event.data.next;
+                window.location.href = next;
+            });
+        '''
+
+        dom = JSAnalyzer()._analyze_dom_xss(content)
+
+        self.assertTrue(any(
+            flow["source"] == "postMessage handler" and flow["sink"] == "location.href="
+            for flow in dom["flows"]
+        ))
+
+    def test_extract_hidden_params_from_js_ranks_high_signal_names(self):
+        js_contents = {
+            "https://example.test/app.js": """
+                const siteKey = "abc";
+                let redirectUrl = "/home";
+                const boringCounter = 1;
+                const params = new URLSearchParams(location.search);
+                params.get("returnTo");
+                fetch("/api", { body: JSON.stringify({ debug: true, userId: 42 }) });
+            """,
+        }
+
+        params = _extract_hidden_params_from_js(js_contents)
+        names = [item["param"] for item in params]
+
+        self.assertIn("siteKey", names)
+        self.assertIn("redirectUrl", names)
+        self.assertIn("returnTo", names)
+        self.assertIn("debug", names)
+        self.assertLess(names.index("redirectUrl"), names.index("boringCounter"))
+
+    def test_generate_hidden_param_urls_uses_benign_marker(self):
+        params = [{"param": "redirectUrl"}, {"param": "siteKey"}]
+        bases = ["https://example.test/search?q=old"]
+
+        urls = _generate_hidden_param_urls(params, bases, max_params=2, max_urls=10)
+
+        self.assertEqual(urls, [
+            "https://example.test/search?q=old&redirectUrl=jshunter_hidden_param_probe",
+            "https://example.test/search?q=old&siteKey=jshunter_hidden_param_probe",
+        ])
+
+    def test_static_deobfuscation_saves_transformed_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            js_contents = {
+                "https://example.test/app.js": "const api = atob('aHR0cHM6Ly9leGFtcGxlLnRlc3QvYXBp');",
+            }
+
+            merged, summary_path, changed, saved = _run_static_deobfuscation(
+                js_contents,
+                tmp,
+                "example.test",
+                aggressive=False,
+                max_save=10,
+            )
+
+            self.assertEqual(changed, 1)
+            self.assertEqual(saved, 1)
+            self.assertIn("deobfuscated://https://example.test/app.js", merged)
+            self.assertIn("https://example.test/api", merged["deobfuscated://https://example.test/app.js"])
+            self.assertIn("base64_decode", Path(summary_path).read_text())
+            saved_files = list((Path(tmp) / "deobfuscated").glob("*.js"))
+            self.assertEqual(len(saved_files), 1)
+            self.assertIn("https://example.test/api", saved_files[0].read_text())
+
+    def test_extract_content_type_js_urls(self):
+        lines = [
+            "https://example.test/app [200] [application/javascript]",
+            "https://example.test/chunk?id=1 [200] [text/javascript; charset=utf-8]",
+            "https://example.test/page [200] [text/html]",
+            "https://example.test/module [200] [application/ecmascript]",
+        ]
+
+        self.assertEqual(_extract_content_type_js_urls(lines), [
+            "https://example.test/app",
+            "https://example.test/chunk?id=1",
+            "https://example.test/module",
+        ])
+
+    def test_parallel_analysis_writes_redacted_checkpoints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            js_contents = {
+                "https://example.test/a.js": "console.log('same')",
+                "https://example.test/duplicate.js": "console.log('same')",
+                "https://example.test/b.js": "console.log('other')",
+            }
+
+            results = _analyze_js_parallel_checkpoint(
+                FakeAnalyzer(),
+                js_contents,
+                threads=2,
+                js_output=tmp,
+                target="example.test",
+            )
+
+            self.assertEqual(len(results), 2)
+            checkpoint_json = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            checkpoint_secrets = Path(tmp) / "checkpoint_secrets_example.test.txt"
+            checkpoint_endpoints = Path(tmp) / "checkpoint_endpoints_example.test.txt"
+            checkpoint_dom_xss = Path(tmp) / "checkpoint_dom_xss_example.test.txt"
+
+            self.assertTrue(checkpoint_json.exists())
+            self.assertTrue(checkpoint_secrets.exists())
+            self.assertTrue(checkpoint_endpoints.exists())
+            self.assertTrue(checkpoint_dom_xss.exists())
+
+            secrets_text = checkpoint_secrets.read_text()
+            self.assertIn("[REDACTED]", secrets_text)
+            self.assertNotIn("abcdefghijklmnopqrstuvwxyz1234567890", secrets_text)
+            self.assertIn("/api/test", checkpoint_endpoints.read_text())
+            self.assertIn("location -> innerHTML", checkpoint_dom_xss.read_text())
+
+    def test_parallel_analysis_can_write_raw_local_checkpoints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            js_contents = {
+                "https://example.test/a.js": "console.log('same')",
+            }
+
+            _analyze_js_parallel_checkpoint(
+                FakeAnalyzer(),
+                js_contents,
+                threads=1,
+                js_output=tmp,
+                target="example.test",
+                redact_secrets=False,
+            )
+
+            checkpoint_json = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            checkpoint_secrets = Path(tmp) / "checkpoint_secrets_example.test.txt"
+            secret_value = "abcdefghijklmnopqrstuvwxyz1234567890"
+            self.assertIn('"redacted": false', checkpoint_json.read_text())
+            self.assertIn(secret_value, checkpoint_secrets.read_text())
+            self.assertNotIn("[REDACTED]", checkpoint_secrets.read_text())
+
+    def test_js_limit_survives_httpx_filtering(self):
+        class FakeFetcher:
+            fetched_urls = []
+
+            def __init__(self, threads=1, timeout=15, retries=3):
+                self.threads = threads
+
+            def fetch_all(self, urls):
+                FakeFetcher.fetched_urls = list(urls)
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            js_file = output_dir / "js_files.txt"
+            js_file.write_text("\n".join(f"https://example.test/{i}.js" for i in range(100)) + "\n")
+            live_urls = [f"https://example.test/live-{i}.js" for i in range(20)]
+
+            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True]), \
+                 patch("jshunter.cli._ask_int", side_effect=[5, 1, 1]), \
+                 patch("jshunter.cli._ask", return_value="example.test"), \
+                 patch("jshunter.cli._run_pipe", return_value=live_urls), \
+                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+                step_js_analysis({
+                    "output_dir": str(output_dir),
+                    "project_name": "example.test",
+                    "use_hacktricks": False,
+                })
+
+            candidate_lines = (output_dir / "js_candidates_for_analysis.txt").read_text().splitlines()
+            live_lines = (output_dir / "js_live.txt").read_text().splitlines()
+            self.assertEqual(len(candidate_lines), 5)
+            self.assertEqual(len(live_lines), 5)
+            self.assertEqual(len(FakeFetcher.fetched_urls), 5)
+            self.assertEqual(FakeFetcher.fetched_urls, live_urls[:5])
+
+    def test_js_analysis_prefers_clean_js_file(self):
+        class FakeFetcher:
+            fetched_urls = []
+
+            def __init__(self, threads=1, timeout=15, retries=3):
+                self.threads = threads
+
+            def fetch_all(self, urls):
+                FakeFetcher.fetched_urls = list(urls)
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            (output_dir / "js_files.txt").write_text("\n".join(
+                f"https://example.test/noisy-{i}.js" for i in range(20)
+            ) + "\n")
+            clean_urls = [
+                "https://example.test/app.js",
+                "https://example.test/runtime.mjs?v=1",
+            ]
+            (output_dir / "js_files_clean.txt").write_text("\n".join(clean_urls) + "\n")
+
+            with patch("jshunter.cli._ask_yn", side_effect=[True, True, False]), \
+                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1]), \
+                 patch("jshunter.cli._ask", return_value="example.test"), \
+                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+                step_js_analysis({
+                    "output_dir": str(output_dir),
+                    "project_name": "example.test",
+                    "use_hacktricks": False,
+                })
+
+            self.assertEqual(FakeFetcher.fetched_urls, clean_urls)
+
+    def test_js_analysis_can_enrich_from_content_type(self):
+        class FakeFetcher:
+            fetched_urls = []
+
+            def __init__(self, threads=1, timeout=15, retries=3):
+                self.threads = threads
+
+            def fetch_all(self, urls):
+                FakeFetcher.fetched_urls = list(urls)
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            (output_dir / "js_files_clean.txt").write_text("https://example.test/app.js\n")
+            (output_dir / "all_urls.txt").write_text("\n".join([
+                "https://example.test/app.js",
+                "https://example.test/assets/client",
+            ]) + "\n")
+            httpx_lines = [
+                "https://example.test/assets/client [200] [application/javascript]",
+                "https://example.test/page [200] [text/html]",
+            ]
+
+            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True, False]), \
+                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 0, 1, 1]), \
+                 patch("jshunter.cli._ask", return_value="example.test"), \
+                 patch("jshunter.cli._run_pipe", return_value=httpx_lines), \
+                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+                step_js_analysis({
+                    "output_dir": str(output_dir),
+                    "project_name": "example.test",
+                    "available": {"httpx": "/usr/bin/httpx"},
+                    "use_hacktricks": False,
+                })
+
+            self.assertEqual(FakeFetcher.fetched_urls, [
+                "https://example.test/app.js",
+                "https://example.test/assets/client",
+            ])
+            self.assertEqual(
+                (output_dir / "js_files_enriched.txt").read_text().splitlines(),
+                FakeFetcher.fetched_urls,
+            )
+
+    def test_categorize_filters_only_real_js_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            all_urls = output_dir / "all_urls.txt"
+            all_urls.write_text("\n".join([
+                "https://example.test/app.js",
+                "https://example.test/runtime.mjs?v=1",
+                "https://example.test/app.js#chunk",
+                "https://example.test/image.jpg",
+                "https://example.test/api/banner.png?user=123",
+                "https://example.test/login/font.woff2?cache=1",
+                "https://example.test/account/video.mp4?profile=1",
+                "https://example.test/api/avatar.bin?user=123",
+                "https://example.test/auth/LiveSignup.xex?user=123",
+                "https://example.test/admin/dashboard.xzp?user=123",
+                "https://example.test/download/report.pdf?user=123",
+                "https://example.test/download/backup.zip?user=123",
+                "https://example.test/download/logs.gz?user=123",
+                "https://example.test/download/cache.br?user=123",
+                "https://example.test/download/source.rar?user=123",
+                "https://example.test/download/archive.7z?user=123",
+                "https://example.test/api/config.json?debug=true",
+                "https://example.test/api/js/config",
+                "https://example.test/bundle.js.map",
+            ]) + "\n")
+
+            step_categorize({
+                "output_dir": str(output_dir),
+                "available": {},
+                "all_urls_file": str(all_urls),
+            })
+
+            js_lines = (output_dir / "js_files.txt").read_text().splitlines()
+            self.assertEqual(js_lines, [
+                "https://example.test/app.js",
+                "https://example.test/app.js#chunk",
+                "https://example.test/runtime.mjs?v=1",
+            ])
+            api_lines = (output_dir / "api_endpoints.txt").read_text().splitlines()
+            param_lines = (output_dir / "param_urls.txt").read_text().splitlines()
+            sensitive_lines = (output_dir / "sensitive_files.txt").read_text().splitlines()
+
+            self.assertIn("https://example.test/api/config.json?debug=true", api_lines)
+            self.assertIn("https://example.test/api/config.json?debug=true", param_lines)
+            self.assertIn("https://example.test/api/config.json?debug=true", sensitive_lines)
+            self.assertNotIn("https://example.test/api/banner.png?user=123", api_lines)
+            self.assertNotIn("https://example.test/api/banner.png?user=123", param_lines)
+            self.assertNotIn("https://example.test/login/font.woff2?cache=1", param_lines)
+            self.assertNotIn("https://example.test/account/video.mp4?profile=1", param_lines)
+            self.assertNotIn("https://example.test/api/avatar.bin?user=123", api_lines)
+            self.assertNotIn("https://example.test/api/avatar.bin?user=123", param_lines)
+            self.assertNotIn("https://example.test/auth/LiveSignup.xex?user=123", param_lines)
+            self.assertNotIn("https://example.test/admin/dashboard.xzp?user=123", param_lines)
+            self.assertIn("https://example.test/download/report.pdf?user=123", param_lines)
+            self.assertIn("https://example.test/download/backup.zip?user=123", param_lines)
+            self.assertIn("https://example.test/download/logs.gz?user=123", param_lines)
+            self.assertIn("https://example.test/download/cache.br?user=123", param_lines)
+            self.assertIn("https://example.test/download/source.rar?user=123", param_lines)
+            self.assertIn("https://example.test/download/archive.7z?user=123", param_lines)
+
+
+if __name__ == "__main__":
+    unittest.main()

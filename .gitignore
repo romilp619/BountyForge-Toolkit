@@ -1,0 +1,72 @@
+# Python / local runtime
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+vol2_env/
+build/
+dist/
+*.egg-info/
+
+# Local scan results and target data
+results/
+reports/
+account_a/
+account_b/
+account_compare/
+burp_results*/
+carva/
+acer/
+*_results/
+*_analysis/
+js_analysis/
+
+# Generated intelligence/cache outputs
+hacktricks_search_results.txt
+hacktricks_topics.txt
+*_hypotheses_*.json
+*_hypotheses_*.md
+*_auto_suggestions.txt
+
+# Recon artifacts
+all_urls*.txt
+wayback_urls.txt
+param_urls*.txt
+subdomains*.txt
+live_hosts.txt
+live_urls.txt
+js_files*.txt
+js_live.txt
+api_endpoints*.txt
+auth_endpoints*.txt
+admin_endpoints*.txt
+customer_endpoints.txt
+order_endpoints.txt
+sensitive_files.txt
+naabu_ports.txt
+redirect_external_candidates.txt
+
+# Burp / browser captures / secrets
+burp_*.txt
+burp_*.json
+burp_*.jsonl
+cookies.txt
+*cookie*
+*session*
+*.har
+*.xml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ignore ad-hoc target folders at repo root, but keep source/tests tracked
+/*/
+!/jshunter/
+!/tests/
