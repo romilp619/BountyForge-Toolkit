@@ -762,13 +762,13 @@ def _deobfuscated_filename(url, index):
 
 
 def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, max_save=500):
-    """Apply safe static deobfuscation, save transformed files, and return merged contents."""
+    """Apply safe static deobfuscation and return scan contents keyed by original URLs."""
     deobf_dir = Path(js_output) / "deobfuscated"
     deobf_dir.mkdir(parents=True, exist_ok=True)
     safe_target = _safe_target_name(target)
     summary_path = Path(js_output) / f"deobfuscation_summary_{safe_target}.txt"
 
-    merged = dict(js_contents)
+    transformed_contents = dict(js_contents)
     summary_lines = []
     saved = 0
     changed = 0
@@ -782,8 +782,7 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
         if not transforms or new_content == content:
             continue
         changed += 1
-        deobf_url = f"deobfuscated://{url}"
-        merged[deobf_url] = new_content
+        transformed_contents[url] = new_content
         saved_path = ""
         if saved < max_save:
             out_path = deobf_dir / _deobfuscated_filename(url, index)
@@ -799,7 +798,7 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
 
     _atomic_write_text(summary_path, "\n\n".join(summary_lines))
     log("OK", f"Deobfuscated JS: {G}{BR}{changed}{RS} changed, {G}{saved}{RS} saved -> {CY}{summary_path}{RS}")
-    return merged, str(summary_path), changed, saved
+    return transformed_contents, str(summary_path), changed, saved
 
 
 def _check_hidden_param_reflections(urls, output_path, limit=200, marker=HIDDEN_PARAM_MARKER):
@@ -2948,6 +2947,7 @@ def step_js_analysis(ctx):
     log("INFO", f"Fetch cache: {CY}{Path(js_output) / 'fetched_js'}{RS}")
     log("INFO", f"Checkpoint JSON: {CY}{_js_checkpoint_file(js_output, target)}{RS}")
     log("INFO", f"Final reports: {CY}{js_output}/jshunter_{safe_target}_<timestamp>.json/html{RS}")
+    log("INFO", f"JS pipeline: {CY}candidates -> httpx live filter -> fetch/cache -> beautify/deobfuscate -> secrets/endpoints/DOM analysis{RS}")
 
     resume_results = []
     resume_skip_urls = set()
@@ -2971,8 +2971,8 @@ def step_js_analysis(ctx):
     if not redact_secrets:
         log("WARN", "Raw secret values will be written to local reports/checkpoints")
 
-    # Filter live JS files
-    if _ask_yn("Filter JS files through httpx first (check which are alive)?", "n"):
+    # Filter live JS before spending time fetching, beautifying, and scanning.
+    if _ask_yn("Filter JS files through httpx first before beautify/secrets?", "y"):
         httpx_input = os.path.join(output_dir, "js_candidates_for_analysis.txt")
         _write_lines(httpx_input, js_urls)
         log("TOOL", f"Running: {Y}cat {Path(httpx_input).name} | httpx -silent -mc 200{RS}")
@@ -3032,17 +3032,19 @@ def step_js_analysis(ctx):
 
     if js_contents:
 
-        if _ask_yn("Run safe static deobfuscation before analysis?", "y"):
+        # Beautify/deobfuscate first so secrets, endpoints, and DOM checks inspect readable code.
+        if _ask_yn("Beautify/deobfuscate fetched JS before secrets/endpoints analysis?", "y"):
             aggressive_deobf = _ask_yn("Use aggressive static string-join cleanup? (can change formatting)", "n")
             max_deobf_save = _ask_int("Max deobfuscated files to save", 500)
             max_deobf_save = 1000000 if max_deobf_save == 0 else max_deobf_save
-            js_contents, _, _, _ = _run_static_deobfuscation(
+            js_contents, _, changed_deobf, _ = _run_static_deobfuscation(
                 js_contents,
                 js_output,
                 target,
                 aggressive=aggressive_deobf,
                 max_save=max_deobf_save,
             )
+            log("OK", f"Beautify/deobfuscation complete: {G}{BR}{changed_deobf}{RS} transformed JS entries will be used for analysis")
 
         if _ask_yn("Mine hidden parameters from JavaScript variable/property names?", "y"):
             hidden_params = _extract_hidden_params_from_js(js_contents)

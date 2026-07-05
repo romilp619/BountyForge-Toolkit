@@ -124,8 +124,8 @@ class JSParallelCheckpointTests(unittest.TestCase):
 
             self.assertEqual(changed, 1)
             self.assertEqual(saved, 1)
-            self.assertIn("deobfuscated://https://example.test/app.js", merged)
-            self.assertIn("https://example.test/api", merged["deobfuscated://https://example.test/app.js"])
+            self.assertIn("https://example.test/app.js", merged)
+            self.assertIn("https://example.test/api", merged["https://example.test/app.js"])
             self.assertIn("base64_decode", Path(summary_path).read_text())
             saved_files = list((Path(tmp) / "deobfuscated").glob("*.js"))
             self.assertEqual(len(saved_files), 1)
@@ -362,6 +362,58 @@ class JSParallelCheckpointTests(unittest.TestCase):
                 (output_dir / "js_files_enriched.txt").read_text().splitlines(),
                 FakeFetcher.fetched_urls,
             )
+
+    def test_js_analysis_beautifies_before_scanning(self):
+        class FakeFetcher:
+            def __init__(self, threads=1, timeout=15, retries=3):
+                self.threads = threads
+
+            def fetch_all(self, urls):
+                return {
+                    "https://example.test/app.js": "const api = atob('aHR0cHM6Ly9leGFtcGxlLnRlc3QvYXBp');",
+                }
+
+        class CaptureAnalyzer:
+            seen_content = []
+
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def analyze_one(self, url, content):
+                CaptureAnalyzer.seen_content.append(content)
+                return {
+                    "url": url,
+                    "secrets": [],
+                    "endpoints": [],
+                    "frameworks": [],
+                    "dom_xss": {"flows": []},
+                    "source_maps": [],
+                    "takeover": [],
+                    "subdomains": [],
+                }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp)
+            (output_dir / "js_files.txt").write_text("https://example.test/app.js\n")
+
+            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True, True, False, False, False, False]), \
+                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1, 10]), \
+                 patch("jshunter.cli._ask", return_value="example.test"), \
+                 patch("jshunter.cli._run_pipe", return_value=["https://example.test/app.js"]), \
+                 patch("jshunter.cli.JSFetcher", FakeFetcher), \
+                 patch("jshunter.cli.JSAnalyzer", CaptureAnalyzer), \
+                 patch("jshunter.cli.print_results"), \
+                 patch("jshunter.cli.save_report", return_value=(str(output_dir / "report.json"), str(output_dir / "report.html"))):
+                step_js_analysis({
+                    "output_dir": str(output_dir),
+                    "project_name": "example.test",
+                    "use_hacktricks": False,
+                })
+
+            self.assertTrue(CaptureAnalyzer.seen_content)
+            self.assertIn("https://example.test/api", CaptureAnalyzer.seen_content[0])
+            self.assertTrue((output_dir / "js_live.txt").exists())
+            self.assertTrue((output_dir / "js_analysis" / "deobfuscated").exists())
 
     def test_categorize_filters_only_real_js_urls(self):
         with tempfile.TemporaryDirectory() as tmp:
