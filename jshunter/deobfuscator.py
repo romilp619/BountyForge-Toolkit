@@ -20,7 +20,15 @@ try:
     import jsbeautifier
     HAS_BEAUTIFIER = True
 except ImportError:
+    jsbeautifier = None
     HAS_BEAUTIFIER = False
+
+try:
+    from jsbeautifier import unpackers as jsbeautifier_unpackers
+    HAS_JSBEAUTIFIER_UNPACKERS = True
+except Exception:
+    jsbeautifier_unpackers = None
+    HAS_JSBEAUTIFIER_UNPACKERS = False
 
 
 class JSDeobfuscator:
@@ -60,17 +68,20 @@ class JSDeobfuscator:
         # 3. Decode base64 strings
         content = self._decode_base64_strings(content)
 
-        # 4. Unpack eval(function(p,a,c,k,e,d))
+        # 4. Run upstream js-beautify safe unpackers when available
+        content = self._run_jsbeautifier_unpackers(content)
+
+        # 5. Unpack eval(function(p,a,c,k,e,d)) fallback
         content = self._unpack_packed(content)
 
-        # 5. Resolve String.fromCharCode
+        # 6. Resolve String.fromCharCode
         content = self._resolve_fromcharcode(content)
 
-        # 6. Inline simple string concatenation
+        # 7. Inline simple string concatenation
         if self.aggressive:
             content = self._inline_string_concat(content)
 
-        # 7. Beautify
+        # 8. Beautify
         content = self._beautify(content)
 
         if self.transforms_applied:
@@ -124,6 +135,35 @@ class JSDeobfuscator:
                 return match.group(0)
             content = atob_pattern.sub(replace_atob, content)
             self.transforms_applied.append(f"base64_decode ({len(matches)} strings)")
+        return content
+
+
+    def _run_jsbeautifier_unpackers(self, content):
+        """Run js-beautify's safe Python unpackers without executing JavaScript."""
+        if not HAS_JSBEAUTIFIER_UNPACKERS or not jsbeautifier_unpackers:
+            return content
+        if len(content) > 5_000_000:
+            return content
+
+        applied = []
+        try:
+            unpacker_modules = getattr(jsbeautifier_unpackers, "UNPACKERS", []) or []
+            for unpacker in unpacker_modules:
+                try:
+                    if not unpacker.detect(content):
+                        continue
+                    unpacked = unpacker.unpack(content)
+                    if unpacked and unpacked != content:
+                        content = unpacked
+                        applied.append(getattr(unpacker, "__name__", "unpacker").split(".")[-1])
+                except Exception:
+                    continue
+        except Exception:
+            return content
+
+        if applied:
+            names = ",".join(applied[:5])
+            self.transforms_applied.append(f"jsbeautifier_unpackers ({names})")
         return content
 
     def _unpack_packed(self, content):

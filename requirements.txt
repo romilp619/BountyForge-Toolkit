@@ -7,4 +7,4 @@ tldextract>=3.4.0
 # rich>=13.0.0
 
 # Optional: JS deobfuscation
-# jsbeautifier>=1.14.0
+jsbeautifier>=1.14.0

@@ -33,7 +33,7 @@
 | **25+ Framework Detection** | jQuery, React, Angular, Vue, Lodash, Moment, Bootstrap + CVE mapping |
 | **DOM XSS Analysis** | Sink/source detection with data flow analysis |
 | **Source Map Detection** | Find exposed `.js.map` files that leak original source |
-| **JS Deobfuscation** | Hex/Unicode decode, base64, p-a-c-k-e-d unpack, jsbeautifier |
+| **JS Deobfuscation** | Hex/Unicode decode, base64, js-beautify unpackers, p-a-c-k-e-d unpack, jsbeautifier |
 | **Subdomain Takeover** | 18+ service fingerprints (GitHub Pages, Heroku, S3, etc.) |
 | **CORS Misconfiguration** | Tests null origin, arbitrary origin, subdomain bypass |
 | **Proxy Rotation** | Rotate through proxy list to avoid IP blocking |
@@ -56,8 +56,9 @@ cd jshunter-v2
 # Install core dependencies
 pip3 install -r requirements.txt
 
-# Optional: Install deobfuscation support
-pip3 install jsbeautifier
+# Deobfuscation support is installed from requirements.txt
+# Optional manual install/upgrade:
+pip3 install -U jsbeautifier
 
 # Optional: Install rich terminal UI
 pip3 install rich

@@ -15,6 +15,7 @@ setup(
         "colorama>=0.4.6",
         "beautifulsoup4>=4.12.0",
         "tldextract>=3.4.0",
+        "jsbeautifier>=1.14.0",
     ],
     extras_require={
         "full": [
