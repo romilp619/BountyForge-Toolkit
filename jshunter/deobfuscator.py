@@ -45,7 +45,7 @@ class JSDeobfuscator:
         self.aggressive = aggressive
         self.transforms_applied = []
 
-    def deobfuscate(self, content, url=""):
+    def deobfuscate(self, content, url="", quiet=False):
         """
         Apply deobfuscation techniques to JS content.
 
@@ -84,7 +84,7 @@ class JSDeobfuscator:
         # 8. Beautify
         content = self._beautify(content)
 
-        if self.transforms_applied:
+        if self.transforms_applied and not quiet:
             log("DEOBF", f"Applied {G}{len(self.transforms_applied)}{RS} transforms "
                          f"({original_len} → {len(content)} bytes) "
                          f"{DM}{url.split('/')[-1][:40]}{RS}")
@@ -294,7 +294,7 @@ class JSDeobfuscator:
         return content
 
 
-def deobfuscate_content(content, url="", aggressive=False):
+def deobfuscate_content(content, url="", aggressive=False, quiet=False):
     """
     Convenience function to deobfuscate JS content.
 
@@ -302,9 +302,10 @@ def deobfuscate_content(content, url="", aggressive=False):
         content: JavaScript source code
         url: Source URL
         aggressive: Apply aggressive transforms
+        quiet: Suppress per-file transform logs for bulk runs
 
     Returns:
         Tuple of (deobfuscated_content, transforms_list)
     """
     deobfuscator = JSDeobfuscator(aggressive=aggressive)
-    return deobfuscator.deobfuscate(content, url)
+    return deobfuscator.deobfuscate(content, url, quiet=quiet)

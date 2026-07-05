@@ -788,7 +788,13 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
     skipped_low_value = 0
     skipped_limit = 0
 
+    total_items = len(js_contents)
+    progress_every = max(1, total_items // 20) if total_items else 1
+    log("THREAD", f"Beautifying/deobfuscating up to {Y}{BR}{max_items or total_items}{RS} JS files")
+
     for index, (url, content) in enumerate(js_contents.items(), 1):
+        if index % progress_every == 0 or index == total_items:
+            progress_bar(index, total_items, color=M)
         if _looks_low_value_for_deobf(url, content):
             skipped_low_value += 1
             continue
@@ -797,7 +803,7 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
             continue
         processed += 1
         try:
-            new_content, transforms = deobfuscate_content(content, url=url, aggressive=aggressive)
+            new_content, transforms = deobfuscate_content(content, url=url, aggressive=aggressive, quiet=True)
         except Exception as exc:
             summary_lines.append(f"[ERROR] {url}\n  {exc}")
             continue
@@ -823,6 +829,8 @@ def _run_static_deobfuscation(js_contents, js_output, target, aggressive=False, 
     if skipped_limit:
         summary_lines.append(f"[SKIP] Max deobfuscation item limit reached; analyzed raw instead: {skipped_limit}")
 
+    if total_items:
+        print()
     _atomic_write_text(summary_path, "\n\n".join(summary_lines))
     log("OK", f"Deobfuscated JS: {G}{BR}{changed}{RS} changed, {G}{saved}{RS} saved -> {CY}{summary_path}{RS}")
     if skipped_low_value or skipped_limit:
