@@ -2987,6 +2987,21 @@ def step_js_analysis(ctx):
             log("OK", f"Live JS files: {G}{BR}{len(live_js)}{RS} -> {CY}{live_js_file}{RS}")
             js_urls = live_js
 
+    if resume_skip_urls:
+        before_resume_filter = len(js_urls)
+        js_urls = [url for url in js_urls if url not in resume_skip_urls]
+        skipped_before_fetch = before_resume_filter - len(js_urls)
+        if skipped_before_fetch:
+            log("INFO", f"Resume mode: skipped {G}{BR}{skipped_before_fetch}{RS} already analyzed JS URLs before fetch")
+        if not js_urls and resume_results:
+            log("OK", f"Nothing left to fetch/analyze; saving reports from {G}{BR}{len(resume_results)}{RS} checkpoint findings")
+            section("SAVING REPORTS")
+            json_path, html_path = save_report(resume_results, js_output, target, redact_secrets=redact_secrets)
+            log("OK", f"Main JSON report -> {G}{json_path}{RS}")
+            log("OK", f"HTML report      -> {G}{html_path}{RS}")
+            log("OK", f"Checkpoint JSON  -> {G}{_js_checkpoint_file(js_output, target)}{RS}")
+            return
+
     # Fetch JS files, reusing local cache when possible
     log("THREAD", f"Preparing {Y}{BR}{len(js_urls)}{RS} JS files with {Y}{BR}{fetch_threads}{RS} fetch threads")
 
