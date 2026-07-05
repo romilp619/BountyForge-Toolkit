@@ -2679,6 +2679,81 @@ def _write_js_checkpoint(results, js_output, target, total=None, done=None, reda
     )
 
 
+
+def _js_checkpoint_file(js_output, target):
+    return Path(js_output) / f"checkpoint_jshunter_{_safe_target_name(target)}.json"
+
+
+def _load_js_checkpoint(js_output, target):
+    """Load previous JS analysis checkpoint findings, if present."""
+    checkpoint_path = _js_checkpoint_file(js_output, target)
+    if not checkpoint_path.exists():
+        return None, [], {}
+    try:
+        data = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        log("WARN", f"Could not read JS checkpoint {checkpoint_path}: {exc}")
+        return checkpoint_path, [], {}
+    findings = data.get("findings") or []
+    summary = data.get("summary") or {}
+    if not isinstance(findings, list):
+        findings = []
+    return checkpoint_path, findings, summary
+
+
+def _result_url_set(results):
+    return {r.get("url") for r in results if isinstance(r, dict) and r.get("url")}
+
+
+def _js_cache_path(js_output, url):
+    digest = hashlib.sha1(url.encode("utf-8", errors="ignore")).hexdigest()
+    parsed = urllib.parse.urlparse(url)
+    name = Path(parsed.path or "").name or "script.js"
+    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", name)[:80] or "script.js"
+    if not name.lower().endswith((".js", ".mjs", ".cjs", ".map")):
+        name = f"{name}.js"
+    return Path(js_output) / "fetched_js" / f"{digest}_{name}"
+
+
+def _read_cached_js(js_output, js_urls):
+    cached = {}
+    missing = []
+    for url in js_urls:
+        cache_path = _js_cache_path(js_output, url)
+        if cache_path.exists():
+            try:
+                cached[url] = cache_path.read_text(encoding="utf-8", errors="ignore")
+                continue
+            except Exception:
+                pass
+        missing.append(url)
+    return cached, missing
+
+
+def _write_cached_js(js_output, fetched):
+    if not fetched:
+        return
+    cache_dir = Path(js_output) / "fetched_js"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    manifest_lines = []
+    for url, content in fetched.items():
+        cache_path = _js_cache_path(js_output, url)
+        try:
+            cache_path.write_text(content, encoding="utf-8", errors="ignore")
+            manifest_lines.append(f"{url}\t{cache_path.name}\t{len(content)}")
+        except Exception:
+            continue
+    manifest_path = cache_dir / "manifest.tsv"
+    previous = []
+    if manifest_path.exists():
+        previous = manifest_path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    seen = {}
+    for line in previous + manifest_lines:
+        url = line.split("\t", 1)[0]
+        seen[url] = line
+    _atomic_write_text(manifest_path, "\n".join(seen.values()))
+
+
 def _dedupe_js_items(js_contents):
     items = []
     seen_hashes = {}
@@ -2710,19 +2785,30 @@ def _dedupe_result_secrets(results, log_duplicates=False):
     return duplicate_secrets
 
 
-def _analyze_js_parallel_checkpoint(analyzer, js_contents, threads, js_output, target, redact_secrets=True):
+def _analyze_js_parallel_checkpoint(analyzer, js_contents, threads, js_output, target, redact_secrets=True, initial_results=None, skip_urls=None):
     """Analyze JS in parallel and keep checkpoint files fresh during long runs."""
-    all_results = []
+    all_results = list(initial_results or [])
+    skip_urls = set(skip_urls or [])
     items, skipped = _dedupe_js_items(js_contents)
+    if skip_urls:
+        before_skip = len(items)
+        items = [(url, content) for url, content in items if url not in skip_urls]
+        already_done = before_skip - len(items)
+        if already_done:
+            log("INFO", f"Resume mode: skipped {G}{BR}{already_done}{RS} already analyzed JS entries")
     total = len(items)
+    overall_total = len(all_results) + total
     if total == 0:
+        if all_results:
+            log("OK", f"No remaining JS entries to analyze; using {G}{BR}{len(all_results)}{RS} checkpoint findings")
+            _write_js_checkpoint(all_results, js_output, target, total=len(all_results), done=len(all_results), redact_secrets=redact_secrets)
         return all_results
 
     if skipped:
         log("INFO", f"Skipped {DM}{skipped}{RS} duplicate JS responses by content hash")
 
     checkpoint_every = max(25, min(500, total // 20 or 25))
-    log("THREAD", f"Analyzing {CY}{BR}{total}{RS} JS files with {Y}{threads}{RS} analysis threads")
+    log("THREAD", f"Analyzing {CY}{BR}{total}{RS} remaining JS files with {Y}{threads}{RS} analysis threads")
     log("INFO", f"Live JS checkpoints -> {CY}{js_output}/checkpoint_*{RS}")
 
     executor = concurrent.futures.ThreadPoolExecutor(max_workers=threads)
@@ -2748,13 +2834,13 @@ def _analyze_js_parallel_checkpoint(analyzer, js_contents, threads, js_output, t
             now = time.time()
             if done % checkpoint_every == 0 or now - last_checkpoint >= 30 or done == total:
                 duplicate_secret_hits += _dedupe_result_secrets(all_results)
-                _write_js_checkpoint(all_results, js_output, target, total=total, done=done, redact_secrets=redact_secrets)
+                _write_js_checkpoint(all_results, js_output, target, total=overall_total, done=len(initial_results or []) + done, redact_secrets=redact_secrets)
                 last_checkpoint = now
     except KeyboardInterrupt:
         for future in futures:
             future.cancel()
         duplicate_secret_hits += _dedupe_result_secrets(all_results)
-        _write_js_checkpoint(all_results, js_output, target, total=total, done=done, redact_secrets=redact_secrets)
+        _write_js_checkpoint(all_results, js_output, target, total=overall_total, done=len(initial_results or []) + done, redact_secrets=redact_secrets)
         if duplicate_secret_hits:
             log("INFO", f"Skipped {DM}{duplicate_secret_hits}{RS} duplicate secret hits across JS files")
         log("WARN", f"Interrupted after {done}/{total}; checkpoint reports preserved in {js_output}")
@@ -2855,6 +2941,28 @@ def step_js_analysis(ctx):
 
     # Target domain for report
     target = _ask("Target domain (for report naming)", project_name)
+    js_output = os.path.join(output_dir, "js_analysis")
+    Path(js_output).mkdir(parents=True, exist_ok=True)
+    safe_target = _safe_target_name(target)
+    log("INFO", f"JS analysis output directory: {CY}{js_output}{RS}")
+    log("INFO", f"Fetch cache: {CY}{Path(js_output) / 'fetched_js'}{RS}")
+    log("INFO", f"Checkpoint JSON: {CY}{_js_checkpoint_file(js_output, target)}{RS}")
+    log("INFO", f"Final reports: {CY}{js_output}/jshunter_{safe_target}_<timestamp>.json/html{RS}")
+
+    resume_results = []
+    resume_skip_urls = set()
+    checkpoint_path, checkpoint_results, checkpoint_summary = _load_js_checkpoint(js_output, target)
+    if checkpoint_results:
+        done = checkpoint_summary.get("done") or checkpoint_summary.get("analyzed") or len(checkpoint_results)
+        total = checkpoint_summary.get("total") or "?"
+        partial = checkpoint_summary.get("partial")
+        state = "partial" if partial else "complete"
+        log("INFO", f"Existing JS checkpoint detected ({state}): {G}{BR}{len(checkpoint_results)}{RS} findings, progress {done}/{total}")
+        print(f"  {DM}checkpoint:{RS} {checkpoint_path}")
+        if _ask_yn("Resume from checkpoint and skip already analyzed JS?", "y"):
+            resume_results = checkpoint_results
+            resume_skip_urls = _result_url_set(checkpoint_results)
+
     redact_secrets = not _env_wants_raw_secrets()
     if redact_secrets:
         redact_secrets = _ask_yn("Redact secret values in reports/checkpoints?", "y")
@@ -2879,8 +2987,8 @@ def step_js_analysis(ctx):
             log("OK", f"Live JS files: {G}{BR}{len(live_js)}{RS} -> {CY}{live_js_file}{RS}")
             js_urls = live_js
 
-    # Fetch JS files
-    log("THREAD", f"Fetching {Y}{BR}{len(js_urls)}{RS} JS files with {Y}{BR}{fetch_threads}{RS} threads")
+    # Fetch JS files, reusing local cache when possible
+    log("THREAD", f"Preparing {Y}{BR}{len(js_urls)}{RS} JS files with {Y}{BR}{fetch_threads}{RS} fetch threads")
 
     try:
         import urllib3
@@ -2888,13 +2996,26 @@ def step_js_analysis(ctx):
     except Exception:
         pass
 
-    fetcher = JSFetcher(threads=fetch_threads, timeout=15, retries=3)
-    js_contents = fetcher.fetch_all(js_urls)
-    log("OK", f"Fetched {G}{BR}{len(js_contents)}{RS} / {len(js_urls)} JS files")
+    cached_js, missing_js = _read_cached_js(js_output, js_urls)
+    use_cache = bool(cached_js)
+    if cached_js:
+        log("INFO", f"Cached JS available: {G}{BR}{len(cached_js)}{RS} files -> {CY}{Path(js_output) / 'fetched_js'}{RS}")
+        use_cache = _ask_yn("Use cached fetched JS from previous runs?", "y")
+    if not use_cache:
+        cached_js = {}
+        missing_js = js_urls
+
+    js_contents = dict(cached_js)
+    if missing_js:
+        log("THREAD", f"Fetching {Y}{BR}{len(missing_js)}{RS} missing JS files with {Y}{BR}{fetch_threads}{RS} threads")
+        fetcher = JSFetcher(threads=fetch_threads, timeout=15, retries=3)
+        fetched_now = fetcher.fetch_all(missing_js)
+        _write_cached_js(js_output, fetched_now)
+        js_contents.update(fetched_now)
+        log("OK", f"Fetched {G}{BR}{len(fetched_now)}{RS} / {len(missing_js)} missing JS files")
+    log("OK", f"JS content ready: {G}{BR}{len(js_contents)}{RS} / {len(js_urls)} requested")
 
     if js_contents:
-        js_output = os.path.join(output_dir, "js_analysis")
-        Path(js_output).mkdir(parents=True, exist_ok=True)
 
         if _ask_yn("Run safe static deobfuscation before analysis?", "y"):
             aggressive_deobf = _ask_yn("Use aggressive static string-join cleanup? (can change formatting)", "n")
@@ -2950,6 +3071,8 @@ def step_js_analysis(ctx):
             js_output=js_output,
             target=target,
             redact_secrets=redact_secrets,
+            initial_results=resume_results,
+            skip_urls=resume_skip_urls,
         )
 
         source_maps = _collect_source_map_urls(all_results)
@@ -3050,6 +3173,10 @@ def step_js_analysis(ctx):
         section("SAVING REPORTS")
         Path(js_output).mkdir(parents=True, exist_ok=True)
         json_path, html_path = save_report(all_results, js_output, target, redact_secrets=redact_secrets)
+        log("OK", f"Main JSON report -> {G}{json_path}{RS}")
+        log("OK", f"HTML report      -> {G}{html_path}{RS}")
+        log("OK", f"Checkpoint JSON  -> {G}{_js_checkpoint_file(js_output, target)}{RS}")
+        log("OK", f"Fetch cache      -> {G}{Path(js_output) / 'fetched_js'}{RS}")
         if use_hacktricks and hacktricks_kb:
             _run_hacktricks_plan(json_path, DEFAULT_KB_PATH, "~/hacktricks/src", auto_rebuild=False)
 

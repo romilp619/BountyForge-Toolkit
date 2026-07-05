@@ -10,6 +10,8 @@ from jshunter.cli import (
     _extract_hidden_params_from_js,
     _generate_hidden_param_urls,
     _run_static_deobfuscation,
+    _read_cached_js,
+    _write_cached_js,
     step_categorize,
     step_js_analysis,
 )
@@ -197,6 +199,56 @@ class JSParallelCheckpointTests(unittest.TestCase):
             self.assertIn('"redacted": false', checkpoint_json.read_text())
             self.assertIn(secret_value, checkpoint_secrets.read_text())
             self.assertNotIn("[REDACTED]", checkpoint_secrets.read_text())
+
+
+    def test_parallel_analysis_resumes_from_checkpoint_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            initial = [{
+                "url": "https://example.test/already.js",
+                "secrets": [],
+                "endpoints": ["https://example.test/already.js/api/test"],
+                "frameworks": [],
+                "dom_xss": {"flows": []},
+                "source_maps": [],
+            }]
+            js_contents = {
+                "https://example.test/already.js": "console.log('done')",
+                "https://example.test/new.js": "console.log('new')",
+            }
+
+            results = _analyze_js_parallel_checkpoint(
+                FakeAnalyzer(),
+                js_contents,
+                threads=1,
+                js_output=tmp,
+                target="example.test",
+                initial_results=initial,
+                skip_urls={"https://example.test/already.js"},
+            )
+
+            urls = [item["url"] for item in results]
+            self.assertIn("https://example.test/already.js", urls)
+            self.assertIn("https://example.test/new.js", urls)
+            self.assertEqual(urls.count("https://example.test/already.js"), 1)
+            checkpoint = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            self.assertIn('"done": 2', checkpoint.read_text())
+
+    def test_js_fetch_cache_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fetched = {
+                "https://example.test/app.js": "console.log('cached')",
+            }
+            _write_cached_js(tmp, fetched)
+
+            cached, missing = _read_cached_js(tmp, [
+                "https://example.test/app.js",
+                "https://example.test/missing.js",
+            ])
+
+            self.assertEqual(cached, fetched)
+            self.assertEqual(missing, ["https://example.test/missing.js"])
+            self.assertTrue((Path(tmp) / "fetched_js" / "manifest.tsv").exists())
+
 
     def test_js_limit_survives_httpx_filtering(self):
         class FakeFetcher:
