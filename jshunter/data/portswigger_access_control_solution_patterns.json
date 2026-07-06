@@ -1,0 +1,714 @@
+{
+  "source": "https://portswigger.net/web-security/access-control",
+  "generated_at": "2026-07-06T10:09:12Z",
+  "content_policy_note": "Derived access-control methodology summaries only. Full PortSwigger solution text is not copied.",
+  "category": "Access control vulnerabilities",
+  "category_id": "access-control-vulnerabilities",
+  "lab_count": 13,
+  "solutions_read": 13,
+  "methodology_groups": {
+    "302-sensitive-body": 1,
+    "access-control": 13,
+    "account-page": 1,
+    "admin-account-takeover": 1,
+    "admin-cookie": 1,
+    "admin-panel-discovery": 2,
+    "admin-referer-spoofing": 1,
+    "admin-route-bypass": 1,
+    "api-key-disclosure": 2,
+    "author-link-correlation": 1,
+    "chat-transcript-disclosure": 1,
+    "client-controlled-role": 1,
+    "client-side-url-disclosure": 1,
+    "confirmation-step-bypass": 1,
+    "cookie-tampering": 1,
+    "direct-object-reference": 1,
+    "forced-browsing": 1,
+    "front-end-back-end-disagreement": 1,
+    "guid-discovery": 1,
+    "header-trust-bypass": 1,
+    "horizontal-privilege-escalation": 3,
+    "horizontal-to-vertical-escalation": 1,
+    "http-method-confusion": 1,
+    "idor-bola": 5,
+    "incrementing-id": 1,
+    "javascript-disclosure": 1,
+    "json-body-parameter": 1,
+    "mass-assignment": 1,
+    "method-based-bypass": 1,
+    "missing-authz-on-final-step": 1,
+    "multi-step-workflow": 1,
+    "password-disclosure": 1,
+    "post-to-get": 1,
+    "predictable-filename": 1,
+    "profile-update": 1,
+    "public-profile-leak": 1,
+    "redirect-body-leak": 1,
+    "referer-based-authz": 1,
+    "response-interception": 1,
+    "reverse-proxy-header": 1,
+    "robots-disclosure": 1,
+    "role-change-action": 3,
+    "roleid-tampering": 1,
+    "session-swap-validation": 3,
+    "unpredictable-user-id": 1,
+    "unprotected-admin-function": 2,
+    "url-based-authz-bypass": 1,
+    "user-id-parameter": 2,
+    "vertical-privilege-escalation": 4,
+    "x-original-url": 1
+  },
+  "labs": [
+    {
+      "id": "efb3cd7d563d637400d229d7b4949233047f1b2808b1d46393322d66594a8de2",
+      "title": "Unprotected admin functionality",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality",
+      "path": "/web-security/access-control/lab-unprotected-admin-functionality",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "robots-disclosed-unprotected-admin",
+      "method_tags": [
+        "access-control",
+        "vertical-privilege-escalation",
+        "unprotected-admin-function",
+        "robots-disclosure",
+        "admin-panel-discovery",
+        "forced-browsing"
+      ],
+      "input_surfaces": [
+        "robots.txt disallow entries",
+        "admin endpoint discovered from metadata",
+        "direct admin URL access without privileged session"
+      ],
+      "payload_shapes": [
+        "discover admin path from robots.txt or metadata and request it as an unprivileged user"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Show that the admin function is accessible without the admin role, not just that the URL exists."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality"
+    },
+    {
+      "id": "878a6a3a7bf5ca38441716313e1ad46697052f36b6c82c4a6bda1a98e28f446f",
+      "title": "Unprotected admin functionality with unpredictable URL",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality-with-unpredictable-url",
+      "path": "/web-security/access-control/lab-unprotected-admin-functionality-with-unpredictable-url",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "javascript-disclosed-unprotected-admin-url",
+      "method_tags": [
+        "access-control",
+        "vertical-privilege-escalation",
+        "unprotected-admin-function",
+        "client-side-url-disclosure",
+        "javascript-disclosure",
+        "admin-panel-discovery"
+      ],
+      "input_surfaces": [
+        "HTML source and JavaScript containing hidden admin path",
+        "front-end route/variable exposing privileged endpoint",
+        "direct access to unpredictable admin URL"
+      ],
+      "payload_shapes": [
+        "extract hidden admin URL from source/JS and request it as an unprivileged user"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Use JSHunter JS/source artifacts to show where the privileged path was disclosed."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality-with-unpredictable-url"
+    },
+    {
+      "id": "f97895e072d86380dd3fdd12e2d6ceb6090708b4e3e0cd0990fe741afb553b2e",
+      "title": "User role controlled by request parameter",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-role-controlled-by-request-parameter",
+      "path": "/web-security/access-control/lab-user-role-controlled-by-request-parameter",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "role-cookie-trust-bypass",
+      "method_tags": [
+        "access-control",
+        "vertical-privilege-escalation",
+        "client-controlled-role",
+        "cookie-tampering",
+        "admin-cookie",
+        "response-interception"
+      ],
+      "input_surfaces": [
+        "login response Set-Cookie containing role/admin flag",
+        "cookies or request parameters trusted for authorization",
+        "admin panel gated by client-controlled flag"
+      ],
+      "payload_shapes": [
+        "change a client-controlled role/admin cookie value and retry the privileged endpoint"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Prove the server trusts the modified cookie by accessing or performing the privileged action."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-role-controlled-by-request-parameter"
+    },
+    {
+      "id": "703ed76cc046c2c9c06b661c1c25f53f7c1cb238e9b7fa9aff664177fd7c7773",
+      "title": "User role can be modified in user profile",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-role-can-be-modified-in-user-profile",
+      "path": "/web-security/access-control/lab-user-role-can-be-modified-in-user-profile",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "mass-assignment-roleid-profile-update",
+      "method_tags": [
+        "access-control",
+        "vertical-privilege-escalation",
+        "mass-assignment",
+        "roleid-tampering",
+        "json-body-parameter",
+        "profile-update"
+      ],
+      "input_surfaces": [
+        "profile update JSON body",
+        "email/account update endpoint returning role ID",
+        "hidden or undocumented roleid field accepted by server"
+      ],
+      "payload_shapes": [
+        "add or modify a role/roleid field in a profile update request and verify privilege change"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Compare allowed profile fields with accepted extra fields to prove server-side mass assignment."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-role-can-be-modified-in-user-profile"
+    },
+    {
+      "id": "cf2d0a74362ee20a8f6ffb1028e3b44fee9ae125f418ed15832e4a8a2073bff9",
+      "title": "User ID controlled by request parameter",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter",
+      "path": "/web-security/access-control/lab-user-id-controlled-by-request-parameter",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "simple-user-id-parameter-idor",
+      "method_tags": [
+        "access-control",
+        "horizontal-privilege-escalation",
+        "idor-bola",
+        "user-id-parameter",
+        "api-key-disclosure",
+        "account-page"
+      ],
+      "input_surfaces": [
+        "account page id parameter",
+        "user/profile/API key endpoint",
+        "predictable username or numeric/user identifier"
+      ],
+      "payload_shapes": [
+        "replace your user identifier with another user's identifier and compare returned account data"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Use two owned accounts when possible; prove account B data is returned to account A session."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter"
+    },
+    {
+      "id": "9d95a9e677b81f605d40d00001ffbc8bbb0f0ee73773a3a37727fbde0406b779",
+      "title": "User ID controlled by request parameter, with unpredictable user IDs",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-unpredictable-user-ids",
+      "path": "/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-unpredictable-user-ids",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "public-guid-discovery-to-idor",
+      "method_tags": [
+        "access-control",
+        "horizontal-privilege-escalation",
+        "idor-bola",
+        "unpredictable-user-id",
+        "guid-discovery",
+        "public-profile-leak",
+        "author-link-correlation"
+      ],
+      "input_surfaces": [
+        "public blog author/profile link disclosing user GUID",
+        "account page id parameter accepting GUIDs",
+        "public-to-private identifier reuse"
+      ],
+      "payload_shapes": [
+        "collect target GUID from a public page, then use it in the private account id parameter"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Show the identifier source and prove the private endpoint accepts it cross-account."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-unpredictable-user-ids"
+    },
+    {
+      "id": "114de45758e410d7a7458144d568a9c3b78a4be3a14daf61d4e552610739359d",
+      "title": "User ID controlled by request parameter with data leakage in redirect",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-data-leakage-in-redirect",
+      "path": "/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-data-leakage-in-redirect",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "idor-data-leakage-in-redirect-body",
+      "method_tags": [
+        "access-control",
+        "horizontal-privilege-escalation",
+        "idor-bola",
+        "redirect-body-leak",
+        "302-sensitive-body",
+        "api-key-disclosure"
+      ],
+      "input_surfaces": [
+        "account endpoint that redirects after unauthorized ID access",
+        "HTTP 3xx response body containing sensitive data",
+        "Burp responses where body is visible despite browser redirect"
+      ],
+      "payload_shapes": [
+        "modify the user id, disable/follow redirect carefully, and inspect the redirect response body for leaked data"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Capture the raw redirect response body because browsers may hide it after navigation."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-data-leakage-in-redirect"
+    },
+    {
+      "id": "9038df39e72961a071967a83c2472bf2edb0ef9595e6f13bd05ce1b2dce81234",
+      "title": "User ID controlled by request parameter with password disclosure",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-password-disclosure",
+      "path": "/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-password-disclosure",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "idor-password-field-disclosure",
+      "method_tags": [
+        "access-control",
+        "horizontal-to-vertical-escalation",
+        "idor-bola",
+        "password-disclosure",
+        "admin-account-takeover",
+        "user-id-parameter"
+      ],
+      "input_surfaces": [
+        "account page id parameter",
+        "profile form containing password field/value",
+        "administrator user object returned to non-admin session"
+      ],
+      "payload_shapes": [
+        "request another user's account page and inspect sensitive fields rendered in HTML/form values"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Prefer non-invasive proof; only log in as another account in labs or explicit authorization."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter-with-password-disclosure"
+    },
+    {
+      "id": "bf6b2f755e63ba10eefdb6633048fc5cf8e4c1d5f386a756fd8e4b6864d70857",
+      "title": "Insecure direct object references",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/access-control/lab-insecure-direct-object-references",
+      "path": "/web-security/access-control/lab-insecure-direct-object-references",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "incremental-object-reference-idor",
+      "method_tags": [
+        "access-control",
+        "idor-bola",
+        "direct-object-reference",
+        "predictable-filename",
+        "incrementing-id",
+        "chat-transcript-disclosure"
+      ],
+      "input_surfaces": [
+        "download/view transcript endpoint",
+        "predictable text filename or object ID",
+        "customer support/live-chat export"
+      ],
+      "payload_shapes": [
+        "change a predictable object reference such as transcript filename or numeric ID and compare returned content"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Show that the object belongs to another user/session and contains private data."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-insecure-direct-object-references"
+    },
+    {
+      "id": "9955f5350904edabe30089828d2c08ace886493264a0b469354503102379a3e9",
+      "title": "URL-based access control can be circumvented",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/access-control/lab-url-based-access-control-can-be-circumvented",
+      "path": "/web-security/access-control/lab-url-based-access-control-can-be-circumvented",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "x-original-url-header-authz-bypass",
+      "method_tags": [
+        "access-control",
+        "url-based-authz-bypass",
+        "front-end-back-end-disagreement",
+        "x-original-url",
+        "reverse-proxy-header",
+        "admin-route-bypass"
+      ],
+      "input_surfaces": [
+        "blocked admin URL behind front-end access control",
+        "X-Original-URL or similar override headers",
+        "proxy/backend routing disagreement"
+      ],
+      "payload_shapes": [
+        "send an allowed request path while overriding the backend path with X-Original-URL-style headers"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Prove the front-end blocks the direct path but the backend honors the override header."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-url-based-access-control-can-be-circumvented"
+    },
+    {
+      "id": "e115e4b43d59771bb787573f305861a795fb30f2447cef9b53618f4232d1c83b",
+      "title": "Method-based access control can be circumvented",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/access-control/lab-method-based-access-control-can-be-circumvented",
+      "path": "/web-security/access-control/lab-method-based-access-control-can-be-circumvented",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "http-method-authz-bypass",
+      "method_tags": [
+        "access-control",
+        "method-based-bypass",
+        "http-method-confusion",
+        "post-to-get",
+        "role-change-action",
+        "session-swap-validation"
+      ],
+      "input_surfaces": [
+        "admin action endpoint with different behavior by HTTP method",
+        "role upgrade/promote endpoint",
+        "same action replayed with non-admin session"
+      ],
+      "payload_shapes": [
+        "replay a privileged action with a low-privilege session and alternate HTTP methods/parameter locations"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Show direct non-admin POST is rejected, then method-swapped request succeeds."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-method-based-access-control-can-be-circumvented"
+    },
+    {
+      "id": "48ea5eff7577d0d5e50c64b5d91f3e2fcc175ebb055c95f30bf8e909f6ba9d2c",
+      "title": "Multi-step process with no access control on one step",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/access-control/lab-multi-step-process-with-no-access-control-on-one-step",
+      "path": "/web-security/access-control/lab-multi-step-process-with-no-access-control-on-one-step",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "multi-step-workflow-missing-step-authz",
+      "method_tags": [
+        "access-control",
+        "multi-step-workflow",
+        "missing-authz-on-final-step",
+        "role-change-action",
+        "confirmation-step-bypass",
+        "session-swap-validation"
+      ],
+      "input_surfaces": [
+        "multi-step admin workflow",
+        "confirmation/finalize request",
+        "role upgrade/promote endpoint split across requests"
+      ],
+      "payload_shapes": [
+        "complete setup as admin, then replay the final confirmation step with a low-privilege session"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Check every workflow step separately; one protected step does not mean the full workflow is protected."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-multi-step-process-with-no-access-control-on-one-step"
+    },
+    {
+      "id": "16e507638191c125691e9f9d752a1d42bf2e8fa811002b872ca607bd2cd8c334",
+      "title": "Referer-based access control",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/access-control/lab-referer-based-access-control",
+      "path": "/web-security/access-control/lab-referer-based-access-control",
+      "solution_read": true,
+      "solution_step_count": 4,
+      "primary_method": "referer-header-authz-bypass",
+      "method_tags": [
+        "access-control",
+        "referer-based-authz",
+        "header-trust-bypass",
+        "role-change-action",
+        "admin-referer-spoofing",
+        "session-swap-validation"
+      ],
+      "input_surfaces": [
+        "admin action endpoint that checks Referer instead of role",
+        "role upgrade/promote request",
+        "requests replayed with low-privilege session and privileged Referer"
+      ],
+      "payload_shapes": [
+        "reuse/spoof an accepted Referer header while sending a low-privilege session to the privileged action"
+      ],
+      "validation_checks": [
+        "Only validate access-control issues with owned test accounts or explicit authorization.",
+        "Use at least two roles/accounts where possible and compare the same request across sessions.",
+        "Record user A request, user B request, modified replay, response status, and sensitive action/data proof.",
+        "Prove the same low-privilege request fails without the trusted Referer and succeeds with it."
+      ],
+      "false_positive_checks": [
+        "Do not report a visible link or endpoint unless unauthorized access/action succeeds server-side.",
+        "Confirm the result is not a cached response, client-side-only UI state, or benign redirect.",
+        "Separate authentication failures from authorization failures so the root cause is clear.",
+        "Avoid changing other users' real data outside lab/authorized test accounts."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "admin_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "api_endpoints_clean.txt",
+        "account_compare/"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/access-control/lab-referer-based-access-control"
+    }
+  ]
+}

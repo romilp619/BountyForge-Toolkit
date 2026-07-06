@@ -1,0 +1,312 @@
+{
+  "category": "GraphQL API vulnerabilities",
+  "category_id": "graphql-api-vulnerabilities",
+  "content_policy_note": "Derived GraphQL methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 5,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "A GraphQL endpoint alone is not a vulnerability.",
+        "Introspection alone is usually informational unless it exposes sensitive fields or enables impact against a private API.",
+        "Schema suggestions are not impact by themselves; use them only as discovery evidence.",
+        "Client-side GraphQL query visibility is normal for many apps; prove missing authorization or unsafe mutation behavior.",
+        "Do not treat a failed query error as disclosure unless it reveals valid schema, private types, credentials, or authorization logic."
+      ],
+      "id": "417528e487706565f7a124cb5aa164335f05b77861a2c4875a5165d750de9d3d",
+      "input_surfaces": [
+        "POST /graphql/v1",
+        "GraphQL query variables",
+        "sequential id argument",
+        "BlogPost type",
+        "postPassword field"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_graphql.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "page capture: forms, scripts, storage, GraphQL fetch calls when enabled",
+        "response bodies containing data, errors, __typename, __schema, queryType, mutationType"
+      ],
+      "method_tags": [
+        "graphql",
+        "private-posts",
+        "sequential-id",
+        "idor",
+        "object-reference",
+        "introspection",
+        "postpassword",
+        "sensitive-field"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/graphql/lab-graphql-reading-private-posts",
+      "path": "/web-security/graphql/lab-graphql-reading-private-posts",
+      "payload_shapes": [
+        "Identify missing sequential object IDs in a lab/owned setup, then request the hidden object and any schema-discovered sensitive fields."
+      ],
+      "primary_method": "graphql-sequential-id-private-object-field-disclosure",
+      "solution_read": true,
+      "solution_step_count": 10,
+      "title": "Accessing private GraphQL posts",
+      "url": "https://portswigger.net/web-security/graphql/lab-graphql-reading-private-posts",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized GraphQL APIs.",
+        "Capture the endpoint, HTTP method, content type, query/mutation, variables, operationName, and response JSON.",
+        "Confirm impact with a low-privilege/owned account before testing cross-user data, privileged mutations, or destructive actions.",
+        "Compare baseline query output with modified query output and preserve both responses.",
+        "Distinguish schema discovery from exploitation: prove exposed fields, object access, rate-limit bypass, or CSRF impact before reporting.",
+        "Confirm a missing ID from a list can be queried directly.",
+        "Confirm a sensitive field such as a private password field is returned only when explicitly requested."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A GraphQL endpoint alone is not a vulnerability.",
+        "Introspection alone is usually informational unless it exposes sensitive fields or enables impact against a private API.",
+        "Schema suggestions are not impact by themselves; use them only as discovery evidence.",
+        "Client-side GraphQL query visibility is normal for many apps; prove missing authorization or unsafe mutation behavior.",
+        "Do not treat a failed query error as disclosure unless it reveals valid schema, private types, credentials, or authorization logic."
+      ],
+      "id": "ccda6760929ebeccab51242f59b1573dd478087800b63c88fc8aa308db137802",
+      "input_surfaces": [
+        "GraphQL login mutation",
+        "introspection query",
+        "getUser query",
+        "id variable",
+        "username/password fields"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_graphql.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "page capture: forms, scripts, storage, GraphQL fetch calls when enabled",
+        "response bodies containing data, errors, __typename, __schema, queryType, mutationType"
+      ],
+      "method_tags": [
+        "graphql",
+        "introspection",
+        "private-fields",
+        "credential-disclosure",
+        "getuser",
+        "user-id-idor",
+        "schema-exposure"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/graphql/lab-graphql-accidental-field-exposure",
+      "path": "/web-security/graphql/lab-graphql-accidental-field-exposure",
+      "payload_shapes": [
+        "Use introspection in a lab/owned setup to discover hidden user fields, then query user objects by ID and verify whether private credential fields are returned."
+      ],
+      "primary_method": "graphql-introspection-exposes-private-user-fields",
+      "solution_read": true,
+      "solution_step_count": 10,
+      "title": "Accidental exposure of private GraphQL fields",
+      "url": "https://portswigger.net/web-security/graphql/lab-graphql-accidental-field-exposure",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized GraphQL APIs.",
+        "Capture the endpoint, HTTP method, content type, query/mutation, variables, operationName, and response JSON.",
+        "Confirm impact with a low-privilege/owned account before testing cross-user data, privileged mutations, or destructive actions.",
+        "Compare baseline query output with modified query output and preserve both responses.",
+        "Distinguish schema discovery from exploitation: prove exposed fields, object access, rate-limit bypass, or CSRF impact before reporting.",
+        "Confirm introspection reveals sensitive fields on user-related types.",
+        "Confirm querying alternate user IDs returns another user's private data."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A GraphQL endpoint alone is not a vulnerability.",
+        "Introspection alone is usually informational unless it exposes sensitive fields or enables impact against a private API.",
+        "Schema suggestions are not impact by themselves; use them only as discovery evidence.",
+        "Client-side GraphQL query visibility is normal for many apps; prove missing authorization or unsafe mutation behavior.",
+        "Do not treat a failed query error as disclosure unless it reveals valid schema, private types, credentials, or authorization logic."
+      ],
+      "id": "3a73e7aa263f5e0db7ac8a1c6cd9ec592206484cee2ac6fde2dc304cb2d13129",
+      "input_surfaces": [
+        "common endpoint suffixes",
+        "GET /api?query=",
+        "universal query",
+        "introspection query",
+        "mutation by ID"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_graphql.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "page capture: forms, scripts, storage, GraphQL fetch calls when enabled",
+        "response bodies containing data, errors, __typename, __schema, queryType, mutationType"
+      ],
+      "method_tags": [
+        "graphql",
+        "hidden-endpoint",
+        "universal-query",
+        "__typename",
+        "introspection-bypass",
+        "__schema-newline",
+        "get-request",
+        "deleteorganizationuser"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/graphql/lab-graphql-find-the-endpoint",
+      "path": "/web-security/graphql/lab-graphql-find-the-endpoint",
+      "payload_shapes": [
+        "Probe likely paths with a universal query, then test whether an introspection blocklist can be bypassed with GraphQL-ignored whitespace or alternate methods."
+      ],
+      "primary_method": "hidden-graphql-endpoint-discovery-and-introspection-regex-bypass",
+      "solution_read": true,
+      "solution_step_count": 14,
+      "title": "Finding a hidden GraphQL endpoint",
+      "url": "https://portswigger.net/web-security/graphql/lab-graphql-find-the-endpoint",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized GraphQL APIs.",
+        "Capture the endpoint, HTTP method, content type, query/mutation, variables, operationName, and response JSON.",
+        "Confirm impact with a low-privilege/owned account before testing cross-user data, privileged mutations, or destructive actions.",
+        "Compare baseline query output with modified query output and preserve both responses.",
+        "Distinguish schema discovery from exploitation: prove exposed fields, object access, rate-limit bypass, or CSRF impact before reporting.",
+        "Confirm the hidden endpoint returns GraphQL-shaped data for a universal query.",
+        "Confirm introspection fails normally but succeeds with a harmless formatting change such as whitespace after __schema.",
+        "Confirm discovered mutations require proper authorization before treating them as exploitable."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A GraphQL endpoint alone is not a vulnerability.",
+        "Introspection alone is usually informational unless it exposes sensitive fields or enables impact against a private API.",
+        "Schema suggestions are not impact by themselves; use them only as discovery evidence.",
+        "Client-side GraphQL query visibility is normal for many apps; prove missing authorization or unsafe mutation behavior.",
+        "Do not treat a failed query error as disclosure unless it reveals valid schema, private types, credentials, or authorization logic."
+      ],
+      "id": "1ff12f295e639070b0200de527e0d58cd54ffe26907088691be7155d78305dc9",
+      "input_surfaces": [
+        "GraphQL login mutation",
+        "mutation aliases",
+        "username/password input",
+        "rate-limit error",
+        "success boolean"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_graphql.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "page capture: forms, scripts, storage, GraphQL fetch calls when enabled",
+        "response bodies containing data, errors, __typename, __schema, queryType, mutationType"
+      ],
+      "method_tags": [
+        "graphql",
+        "aliases",
+        "brute-force",
+        "rate-limit-bypass",
+        "login-mutation",
+        "batching",
+        "multiple-operations-one-request"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/graphql/lab-graphql-brute-force-protection-bypass",
+      "path": "/web-security/graphql/lab-graphql-brute-force-protection-bypass",
+      "payload_shapes": [
+        "In a lab/owned setup, use aliases to send multiple login mutation attempts inside one GraphQL request and inspect per-alias success fields."
+      ],
+      "primary_method": "graphql-alias-batching-rate-limit-bypass",
+      "solution_read": true,
+      "solution_step_count": 11,
+      "title": "Bypassing GraphQL brute force protections",
+      "url": "https://portswigger.net/web-security/graphql/lab-graphql-brute-force-protection-bypass",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized GraphQL APIs.",
+        "Capture the endpoint, HTTP method, content type, query/mutation, variables, operationName, and response JSON.",
+        "Confirm impact with a low-privilege/owned account before testing cross-user data, privileged mutations, or destructive actions.",
+        "Compare baseline query output with modified query output and preserve both responses.",
+        "Distinguish schema discovery from exploitation: prove exposed fields, object access, rate-limit bypass, or CSRF impact before reporting.",
+        "Confirm separate requests trigger rate limiting.",
+        "Confirm a single aliased GraphQL request performs multiple credential checks and returns per-alias success/error results."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A GraphQL endpoint alone is not a vulnerability.",
+        "Introspection alone is usually informational unless it exposes sensitive fields or enables impact against a private API.",
+        "Schema suggestions are not impact by themselves; use them only as discovery evidence.",
+        "Client-side GraphQL query visibility is normal for many apps; prove missing authorization or unsafe mutation behavior.",
+        "Do not treat a failed query error as disclosure unless it reveals valid schema, private types, credentials, or authorization logic."
+      ],
+      "id": "ee2c12983456a4312f8435c1ffb0292d55c10e35dd899de6fb8bb3560257ef75",
+      "input_surfaces": [
+        "GraphQL mutation",
+        "email change request",
+        "Content-Type: application/x-www-form-urlencoded",
+        "query parameter",
+        "variables parameter",
+        "session cookie"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_graphql.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "page capture: forms, scripts, storage, GraphQL fetch calls when enabled",
+        "response bodies containing data, errors, __typename, __schema, queryType, mutationType"
+      ],
+      "method_tags": [
+        "graphql",
+        "csrf",
+        "x-www-form-urlencoded",
+        "content-type-validation",
+        "state-changing-mutation",
+        "changeemail",
+        "same-site-cookie"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/graphql/lab-graphql-csrf-via-graphql-api",
+      "path": "/web-security/graphql/lab-graphql-csrf-via-graphql-api",
+      "payload_shapes": [
+        "Convert a state-changing GraphQL JSON mutation to browser-sendable form encoding in a lab/owned setup and verify whether the server accepts the request with only ambient cookies."
+      ],
+      "primary_method": "graphql-csrf-via-form-urlencoded-mutation",
+      "solution_read": true,
+      "solution_step_count": 14,
+      "title": "Performing CSRF exploits over GraphQL",
+      "url": "https://portswigger.net/web-security/graphql/lab-graphql-csrf-via-graphql-api",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized GraphQL APIs.",
+        "Capture the endpoint, HTTP method, content type, query/mutation, variables, operationName, and response JSON.",
+        "Confirm impact with a low-privilege/owned account before testing cross-user data, privileged mutations, or destructive actions.",
+        "Compare baseline query output with modified query output and preserve both responses.",
+        "Distinguish schema discovery from exploitation: prove exposed fields, object access, rate-limit bypass, or CSRF impact before reporting.",
+        "Confirm the mutation succeeds repeatedly with the same session cookie.",
+        "Confirm the endpoint accepts x-www-form-urlencoded or GET style input for state-changing mutations.",
+        "Confirm no CSRF token or origin check blocks the browser-sendable mutation."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "graphql-alias-batching-rate-limit-bypass": [
+      "Bypassing GraphQL brute force protections"
+    ],
+    "graphql-csrf-via-form-urlencoded-mutation": [
+      "Performing CSRF exploits over GraphQL"
+    ],
+    "graphql-introspection-exposes-private-user-fields": [
+      "Accidental exposure of private GraphQL fields"
+    ],
+    "graphql-sequential-id-private-object-field-disclosure": [
+      "Accessing private GraphQL posts"
+    ],
+    "hidden-graphql-endpoint-discovery-and-introspection-regex-bypass": [
+      "Finding a hidden GraphQL endpoint"
+    ]
+  },
+  "solutions_read": 5,
+  "source": "https://portswigger.net/web-security/graphql"
+}

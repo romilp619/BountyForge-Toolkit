@@ -80,6 +80,20 @@ from .cve_kb import (
     save_cve_kb,
     search_cve_kb,
 )
+from .portswigger_academy import (
+    DEFAULT_PORTSWIGGER_DATA_PATH,
+    DEFAULT_PORTSWIGGER_PATTERNS_PATH,
+    academy_stats,
+    load_academy,
+    load_solution_patterns,
+    recommend_from_artifacts,
+    recommend_solution_patterns_from_artifacts,
+    render_lab_rows,
+    render_solution_pattern_rows,
+    search_labs,
+    search_solution_patterns,
+    solution_pattern_stats,
+)
 
 
 # ------------------------------------------------------------
@@ -734,10 +748,65 @@ def _generate_hidden_param_urls(params, base_urls, max_params=80, max_urls=1000)
     return generated
 
 
-def _write_hidden_param_files(js_output, target, params, generated_urls):
+def _generate_hidden_param_post_templates(
+    params,
+    base_urls,
+    max_params=80,
+    max_templates=1000,
+    marker=HIDDEN_PARAM_MARKER,
+    include_query_method=False,
+):
+    """Create safe body-based probe templates for hidden parameters mined from JavaScript."""
+    templates = []
+    methods = ["POST"]
+    if include_query_method:
+        methods.append("QUERY")
+    for param_info in params[:max_params]:
+        param = param_info["param"] if isinstance(param_info, dict) else str(param_info)
+        for base_url in base_urls:
+            form_body = urllib.parse.urlencode({param: marker})
+            json_body = json.dumps({param: marker}, separators=(",", ":"))
+            for method in methods:
+                for content_type, body in (
+                    ("application/x-www-form-urlencoded", form_body),
+                    ("application/json", json_body),
+                ):
+                    templates.append({
+                        "method": method,
+                        "url": base_url,
+                        "param": param,
+                        "marker": marker,
+                        "content_type": content_type,
+                        "body": body,
+                        "purpose": "hidden-parameter acceptance/reflection probe",
+                        "triage": "Compare status, length, redirect, Set-Cookie, and marker reflection before trying any payload.",
+                    })
+                    if len(templates) >= max_templates:
+                        return templates
+    return templates
+
+
+def _curl_for_hidden_param_template(template):
+    return " ".join([
+        "curl",
+        "-i",
+        "-sS",
+        "-X", shlex.quote(template.get("method", "POST")),
+        shlex.quote(template["url"]),
+        "-H", shlex.quote(f"Content-Type: {template['content_type']}"),
+        "--data", shlex.quote(template["body"]),
+    ])
+
+
+def _write_hidden_param_files(js_output, target, params, generated_urls, post_templates=None):
     safe_target = _safe_target_name(target)
     param_path = Path(js_output) / f"hidden_params_{safe_target}.txt"
     url_path = Path(js_output) / f"hidden_param_urls_{safe_target}.txt"
+    template_path = Path(js_output) / f"hidden_param_post_templates_{safe_target}.jsonl"
+    form_curl_path = Path(js_output) / f"hidden_param_post_form_curl_{safe_target}.txt"
+    json_curl_path = Path(js_output) / f"hidden_param_post_json_curl_{safe_target}.txt"
+    query_curl_path = Path(js_output) / f"hidden_param_query_method_curl_{safe_target}.txt"
+    notes_path = Path(js_output) / f"hidden_param_testing_notes_{safe_target}.md"
 
     param_lines = []
     for item in params:
@@ -748,7 +817,59 @@ def _write_hidden_param_files(js_output, target, params, generated_urls):
         )
     _atomic_write_text(param_path, "\n".join(param_lines))
     _atomic_write_text(url_path, "\n".join(generated_urls))
-    return str(param_path), str(url_path)
+
+    post_templates = post_templates or []
+    _atomic_write_text(
+        template_path,
+        "\n".join(json.dumps(item, sort_keys=True) for item in post_templates),
+    )
+    _atomic_write_text(
+        form_curl_path,
+        "\n".join(_curl_for_hidden_param_template(item) for item in post_templates if item["method"] == "POST" and item["content_type"] == "application/x-www-form-urlencoded"),
+    )
+    _atomic_write_text(
+        json_curl_path,
+        "\n".join(_curl_for_hidden_param_template(item) for item in post_templates if item["method"] == "POST" and item["content_type"] == "application/json"),
+    )
+    _atomic_write_text(
+        query_curl_path,
+        "\n".join(_curl_for_hidden_param_template(item) for item in post_templates if item["method"] == "QUERY"),
+    )
+    notes = [
+        "# Hidden Parameter Testing Notes",
+        "",
+        f"Marker: `{HIDDEN_PARAM_MARKER}`",
+        "",
+        "This is the Hakluke/Intigriti hidden-parameter workflow implemented safely:",
+        "",
+        "1. JSHunter mines JavaScript variable, object, URLSearchParams, query, body, and JSON keys.",
+        "2. It ranks high-signal names such as redirectUrl, siteKey, token, debug, userId, returnTo, and callback.",
+        "3. It creates GET URLs plus POST form/JSON templates with a harmless marker.",
+        "4. Optionally, it creates experimental HTTP QUERY method templates to test method handling across WAFs, proxies, caches, and API gateways.",
+        "5. First validate acceptance/reflection/behavior changes. Only after confirmation should you manually test a vuln-specific payload.",
+        "",
+        "Good signs:",
+        "",
+        "- The marker appears in the response body or DOM.",
+        "- Response status, length, redirect target, cookie, or JSON shape changes only when the mined parameter is present.",
+        "- A parameter controls a URL, callback, template, file, account, role, token, feature flag, or debug behavior.",
+        "",
+        "False-positive checks:",
+        "",
+        "- Static assets and CDN files may ignore every parameter.",
+        "- Reflections inside analytics or logs are usually not exploitable by themselves.",
+        "- Use two-account comparison for IDOR/BOLA parameters before reporting.",
+    ]
+    _atomic_write_text(notes_path, "\n".join(notes))
+    return {
+        "params": str(param_path),
+        "get_urls": str(url_path),
+        "post_templates": str(template_path),
+        "post_form_curl": str(form_curl_path),
+        "post_json_curl": str(json_curl_path),
+        "query_curl": str(query_curl_path),
+        "notes": str(notes_path),
+    }
 
 
 def _deobfuscated_filename(url, index):
@@ -3104,9 +3225,35 @@ def step_js_analysis(ctx):
                     max_params=len(selected_params),
                     max_urls=max_probe_urls,
                 )
-                params_path, urls_path = _write_hidden_param_files(js_output, target, selected_params, generated_urls)
-                log("OK", f"Hidden params: {G}{BR}{len(selected_params)}{RS} -> {CY}{params_path}{RS}")
-                log("OK", f"Hidden-param probe URLs: {G}{BR}{len(generated_urls)}{RS} -> {CY}{urls_path}{RS}")
+                post_templates = []
+                if base_urls and _ask_yn("Generate POST form/JSON hidden-param templates?", "y"):
+                    include_query_method = _ask_yn("Also generate experimental HTTP QUERY method templates?", "n")
+                    per_param_base = 4 if include_query_method else 2
+                    default_post_templates = min(1000, max(1, len(selected_params) * len(base_urls) * per_param_base))
+                    max_post_templates = _ask_int("Max body-based hidden-param templates to generate", default_post_templates)
+                    max_post_templates = 1000000 if max_post_templates == 0 else max_post_templates
+                    post_templates = _generate_hidden_param_post_templates(
+                        selected_params,
+                        base_urls,
+                        max_params=len(selected_params),
+                        max_templates=max_post_templates,
+                        include_query_method=include_query_method,
+                    )
+                hidden_paths = _write_hidden_param_files(
+                    js_output,
+                    target,
+                    selected_params,
+                    generated_urls,
+                    post_templates=post_templates,
+                )
+                log("OK", f"Hidden params: {G}{BR}{len(selected_params)}{RS} -> {CY}{hidden_paths['params']}{RS}")
+                log("OK", f"Hidden-param GET probe URLs: {G}{BR}{len(generated_urls)}{RS} -> {CY}{hidden_paths['get_urls']}{RS}")
+                if post_templates:
+                    log("OK", f"Hidden-param POST templates: {G}{BR}{len(post_templates)}{RS} -> {CY}{hidden_paths['post_templates']}{RS}")
+                    log("OK", f"POST curl helpers: {CY}{hidden_paths['post_form_curl']}{RS} and {CY}{hidden_paths['post_json_curl']}{RS}")
+                    if any(item.get("method") == "QUERY" for item in post_templates):
+                        log("OK", f"HTTP QUERY method helpers: {CY}{hidden_paths['query_curl']}{RS}")
+                log("OK", f"Hidden-param testing notes: {CY}{hidden_paths['notes']}{RS}")
                 if generated_urls and _ask_yn("Check hidden-param reflections with benign marker?", "n"):
                     reflection_limit = _ask_int("Max hidden-param URLs to request", min(200, len(generated_urls)))
                     reflection_limit = len(generated_urls) if reflection_limit == 0 else reflection_limit
@@ -3333,7 +3480,7 @@ def _build_arg_parser():
         prog="jshunter",
         description="Advanced authorized bug bounty JavaScript analyzer",
     )
-    parser.add_argument("command", nargs="?", choices=["search", "plan", "method", "bypass", "stats", "topics", "menu", "hypotheses", "account-compare", "burp-import", "burp-mcp-sync", "burp-stats", "cve-build", "cve-search", "cve-stats"],
+    parser.add_argument("command", nargs="?", choices=["search", "plan", "method", "bypass", "stats", "topics", "menu", "hypotheses", "account-compare", "portswigger-stats", "portswigger-search", "portswigger-patterns", "portswigger-recommend", "burp-import", "burp-mcp-sync", "burp-stats", "cve-build", "cve-search", "cve-stats"],
                         help="Simple HackTricks command wrapper")
     parser.add_argument("command_args", nargs="*", help="Arguments for simple wrappers")
     parser.add_argument("-t", "--target", default="target", help="Target label/domain for report names")
@@ -3377,6 +3524,8 @@ def _build_arg_parser():
     parser.add_argument("--kb-search", help="Search the full HackTricks KB index")
     parser.add_argument("--kb-plan", help="Generate a HackTricks-driven attack plan from a JSHunter JSON report")
     parser.add_argument("--use-hacktricks", action="store_true", help="Activate HackTricks intelligence, auto-suggestions, and stale KB rebuild checks")
+    parser.add_argument("--portswigger-file", default=str(DEFAULT_PORTSWIGGER_DATA_PATH), help="PortSwigger Academy lab metadata JSON path")
+    parser.add_argument("--portswigger-patterns-file", default=str(DEFAULT_PORTSWIGGER_PATTERNS_PATH), help="Derived PortSwigger solution-pattern JSON path")
     parser.add_argument("--cve-kb-file", default=DEFAULT_CVE_KB_PATH, help="CVE KB JSON path")
     parser.add_argument("--cvelist-path", default="~/cvelistV5/cves", help="Path to local cvelistV5/cves directory")
     parser.add_argument("--local-cves-path", default="~/CVEs", help="Path to local CVE writeup/PoC repository")
@@ -3395,6 +3544,115 @@ def _build_arg_parser():
     parser.add_argument("--java-cmd", default="", help="Java command for the MCP proxy (auto: java.exe on WSL, java on Kali/Linux)")
     parser.add_argument("--account-max-records", type=int, default=5000, help="Max records per account folder for account-compare")
     return parser
+
+
+
+def _run_portswigger_command(args):
+    """Handle PortSwigger Academy lab metadata commands."""
+    if args.command not in {"portswigger-stats", "portswigger-search", "portswigger-patterns", "portswigger-recommend"}:
+        return False
+    try:
+        academy = load_academy(args.portswigger_file)
+    except Exception as exc:
+        log("ERROR", f"Could not load PortSwigger Academy data: {exc}")
+        return True
+
+    query = " ".join(args.command_args).strip()
+    patterns = None
+    try:
+        patterns = load_solution_patterns(args.portswigger_patterns_file)
+    except Exception:
+        patterns = None
+
+    if args.command == "portswigger-stats":
+        stats = academy_stats(academy)
+        section("PORTSWIGGER ACADEMY STATS")
+        print(f"  Source: {CY}{stats.get('source')}{RS}")
+        print(f"  Captured: {DM}{stats.get('captured_at')}{RS}")
+        print(f"  Categories: {G}{stats.get('categories')}{RS}")
+        print(f"  Labs indexed: {G}{stats.get('labs')}{RS}")
+        print(f"  Difficulty: {stats.get('difficulty')}")
+        if patterns:
+            pst = solution_pattern_stats(patterns)
+            print(f"  Solution patterns: {G}{pst.get('solutions_read')}/{pst.get('labs')}{RS} labs read")
+        print(f"\n  {BR}Category coverage{RS}")
+        for row in stats.get("category_counts", []):
+            print(f"  {row['title']:<45} {row['count']:>3}")
+        return True
+
+    if args.command == "portswigger-search":
+        if not query:
+            query = _ask("Search PortSwigger Academy labs", "xss")
+        rows = search_labs(academy, query, limit=30)
+        section("PORTSWIGGER ACADEMY SEARCH")
+        print(f"  Query: {CY}{query}{RS}")
+        if not rows:
+            print(f"  {Y}No matching PortSwigger labs found.{RS}")
+        else:
+            print(render_lab_rows(rows))
+        return True
+
+    if args.command == "portswigger-patterns":
+        if not query:
+            query = _ask("Search PortSwigger solution patterns", "blind sql")
+        section("PORTSWIGGER SOLUTION PATTERNS")
+        print(f"  Query: {CY}{query}{RS}")
+        if not patterns:
+            print(f"  {Y}Solution pattern data not available.{RS}")
+            return True
+        rows = search_solution_patterns(patterns, query, limit=30)
+        if not rows:
+            print(f"  {Y}No matching solution patterns found.{RS}")
+        else:
+            print(render_solution_pattern_rows(rows))
+        return True
+
+    target = query or "."
+    rows = recommend_from_artifacts(academy, target, limit=12)
+    section("PORTSWIGGER ACADEMY RECOMMENDATIONS")
+    print(f"  Artifact folder/file: {CY}{target}{RS}")
+    if not rows:
+        print(f"  {Y}No strong PortSwigger lab patterns matched the current artifacts.{RS}")
+        return True
+    for idx, rec in enumerate(rows, 1):
+        print(f"\n  {G}{idx:02d}.{RS} {BR}{rec['category']}{RS}  score {rec['score']}  labs {rec['lab_count']}")
+        print(f"      cues: {', '.join(rec['evidence_cues'])}")
+        print(f"      topic: {rec['topic_url']}")
+        for lab in rec.get("sample_labs", [])[:3]:
+            print(f"      - {lab.get('difficulty')}: {lab.get('title')}")
+    return True
+
+
+def _portswigger_menu():
+    """Interactive PortSwigger Academy helper."""
+    section("PORTSWIGGER ACADEMY")
+    print(f"  {G}1{RS}) Search labs")
+    print(f"  {G}2{RS}) Recommend from JSHunter artifacts")
+    print(f"  {G}3{RS}) Search solution patterns")
+    print(f"  {G}4{RS}) Stats")
+    print(f"  {G}0{RS}) Back")
+    choice = _ask("Choice", "1").strip()
+    dummy = argparse.Namespace(
+        command="portswigger-search",
+        command_args=[],
+        portswigger_file=str(DEFAULT_PORTSWIGGER_DATA_PATH),
+        portswigger_patterns_file=str(DEFAULT_PORTSWIGGER_PATTERNS_PATH),
+    )
+    if choice == "1":
+        dummy.command = "portswigger-search"
+        dummy.command_args = [_ask("Search PortSwigger Academy labs", "xss")]
+        _run_portswigger_command(dummy)
+    elif choice == "2":
+        dummy.command = "portswigger-recommend"
+        dummy.command_args = [_ask_file("JSHunter output folder or artifact file", ".", must_exist=True)]
+        _run_portswigger_command(dummy)
+    elif choice == "3":
+        dummy.command = "portswigger-patterns"
+        dummy.command_args = [_ask("Search solution patterns", "blind sql")]
+        _run_portswigger_command(dummy)
+    elif choice == "4":
+        dummy.command = "portswigger-stats"
+        _run_portswigger_command(dummy)
 
 
 def _run_methodology_cli(args):
@@ -3467,6 +3725,8 @@ def _run_simple_hacktricks_command(args):
     if _run_burp_command(args):
         return True
     if _run_cve_command(args):
+        return True
+    if _run_portswigger_command(args):
         return True
     if args.command == "hypotheses":
         _run_hypotheses_command(query or ".", args.kb_file, args.hacktricks_path, args.cve_kb_file)
@@ -3932,6 +4192,7 @@ def main():
         print(f"  {G}9{RS}) Hypothesis Engine")
         print(f"  {G}10{RS}) CVE Intelligence")
         print(f"  {G}11{RS}) Burp Intelligence")
+        print(f"  {G}12{RS}) PortSwigger Academy")
         print(f"  {G}0{RS}) Exit")
         main_choice = _ask("Choice", "1").strip()
         if main_choice in ("", "1"):
@@ -3945,6 +4206,9 @@ def main():
             continue
         if main_choice == "10":
             _cve_menu()
+            continue
+        if main_choice == "12":
+            _portswigger_menu()
             continue
         if main_choice == "11":
             section("BURP INTELLIGENCE")
@@ -3988,7 +4252,7 @@ def main():
         if main_choice == "0":
             print(f"  {DM}Bye.{RS}")
             return
-        print(f"  {Y}Choose 1, 8, 9, 10, 11, or 0.{RS}")
+        print(f"  {Y}Choose 1, 8, 9, 10, 11, 12, or 0.{RS}")
 
     ctx["use_hacktricks"] = interactive_use_hacktricks if interactive_use_hacktricks is not None else _ask_yn("Enable HackTricks Intelligence during scan?", "y")
     ctx["hacktricks_kb"] = None

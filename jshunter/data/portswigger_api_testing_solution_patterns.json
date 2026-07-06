@@ -1,0 +1,313 @@
+{
+  "category": "API testing",
+  "category_id": "api-testing",
+  "content_policy_note": "Derived API testing methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 5,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "An API endpoint or documentation page is not a vulnerability by itself.",
+        "A 200 response is not impact unless data, authorization, state, or business logic changes.",
+        "Client-side hidden fields do not prove mass assignment; confirm server-side binding.",
+        "Different error messages are only leads unless they expose useful internal API behavior or enable impact.",
+        "Do not report destructive methods unless you prove authorization bypass or unsafe access using permitted test objects."
+      ],
+      "id": "bf4b41b2b1ee5aeff466344e71ce63ec8eb18e4e262005020f7e987b12bf5fef",
+      "input_surfaces": [
+        "/api",
+        "/swagger/index.html",
+        "/openapi.json",
+        "documented endpoints",
+        "documented HTTP methods",
+        "authenticated user object"
+      ],
+      "jshunter_artifacts": [
+        "api_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "admin_endpoints_clean.txt",
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_json_keys.txt",
+        "burp_interesting_responses.txt",
+        "js_analysis/endpoints_*.txt and hidden_params_*.txt"
+      ],
+      "method_tags": [
+        "api-testing",
+        "api-doc-discovery",
+        "openapi",
+        "swagger",
+        "documentation-endpoint",
+        "delete-user",
+        "method-discovery"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/api-testing/lab-exploiting-api-endpoint-using-documentation",
+      "path": "/web-security/api-testing/lab-exploiting-api-endpoint-using-documentation",
+      "payload_shapes": [
+        "Use discovered API documentation in a lab/owned setup to identify a sensitive operation and call it with the documented method and parameters."
+      ],
+      "primary_method": "api-documentation-driven-method-and-parameter-abuse",
+      "solution_read": true,
+      "solution_step_count": 7,
+      "title": "Exploiting an API endpoint using documentation",
+      "url": "https://portswigger.net/web-security/api-testing/lab-exploiting-api-endpoint-using-documentation",
+      "validation_checks": [
+        "Use only labs, owned APIs, or explicitly authorized API endpoints.",
+        "Capture baseline request/response, modified request/response, auth context, HTTP method, content type, and response body deltas.",
+        "Prefer low-impact test objects and owned accounts when probing methods, hidden parameters, or destructive endpoints.",
+        "Confirm server-side processing with a response/state change, not just client-side acceptance.",
+        "Preserve API documentation, JavaScript endpoint references, discovered JSON keys, and errors that explain internal API behavior.",
+        "Confirm documentation exposes the endpoint, method, and required parameters.",
+        "Confirm the documented operation affects only the intended lab/owned object and produces observable state change."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "An API endpoint or documentation page is not a vulnerability by itself.",
+        "A 200 response is not impact unless data, authorization, state, or business logic changes.",
+        "Client-side hidden fields do not prove mass assignment; confirm server-side binding.",
+        "Different error messages are only leads unless they expose useful internal API behavior or enable impact.",
+        "Do not report destructive methods unless you prove authorization bypass or unsafe access using permitted test objects."
+      ],
+      "id": "d74fc3117a595f2183eb88a24360bb9c2a7472a910e4e97b4907971835d1f4e3",
+      "input_surfaces": [
+        "POST /forgot-password",
+        "username parameter",
+        "URL-encoded & and #",
+        "internal field parameter",
+        "forgotPassword.js endpoint hints"
+      ],
+      "jshunter_artifacts": [
+        "api_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "admin_endpoints_clean.txt",
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_json_keys.txt",
+        "burp_interesting_responses.txt",
+        "js_analysis/endpoints_*.txt and hidden_params_*.txt"
+      ],
+      "method_tags": [
+        "api-testing",
+        "server-side-parameter-pollution",
+        "query-string",
+        "encoded-ampersand",
+        "encoded-fragment",
+        "field-discovery",
+        "reset-token-disclosure"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-query-string",
+      "path": "/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-query-string",
+      "payload_shapes": [
+        "In a lab/owned setup, inject URL-encoded query delimiters into a server-side parameter to add, override, or truncate fields sent to an internal API."
+      ],
+      "primary_method": "server-side-parameter-pollution-query-string-field-discovery",
+      "solution_read": true,
+      "solution_step_count": 16,
+      "title": "Exploiting server-side parameter pollution in a query string",
+      "url": "https://portswigger.net/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-query-string",
+      "validation_checks": [
+        "Use only labs, owned APIs, or explicitly authorized API endpoints.",
+        "Capture baseline request/response, modified request/response, auth context, HTTP method, content type, and response body deltas.",
+        "Prefer low-impact test objects and owned accounts when probing methods, hidden parameters, or destructive endpoints.",
+        "Confirm server-side processing with a response/state change, not just client-side acceptance.",
+        "Preserve API documentation, JavaScript endpoint references, discovered JSON keys, and errors that explain internal API behavior.",
+        "Confirm encoded delimiters alter the server-side request by observing distinct supported/unsupported field errors.",
+        "Confirm discovered field names produce sensitive but authorized proof data, such as a lab reset token."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "An API endpoint or documentation page is not a vulnerability by itself.",
+        "A 200 response is not impact unless data, authorization, state, or business logic changes.",
+        "Client-side hidden fields do not prove mass assignment; confirm server-side binding.",
+        "Different error messages are only leads unless they expose useful internal API behavior or enable impact.",
+        "Do not report destructive methods unless you prove authorization bypass or unsafe access using permitted test objects."
+      ],
+      "id": "0784ab77e14f53e495ab0b8c4c39fc7008b9556c6d43961bcdba20bc43a58c3e",
+      "input_surfaces": [
+        "unused /api endpoint",
+        "OPTIONS or method probing",
+        "GET/POST/PATCH/PUT/DELETE variants",
+        "JSON body",
+        "product/order object"
+      ],
+      "jshunter_artifacts": [
+        "api_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "admin_endpoints_clean.txt",
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_json_keys.txt",
+        "burp_interesting_responses.txt",
+        "js_analysis/endpoints_*.txt and hidden_params_*.txt"
+      ],
+      "method_tags": [
+        "api-testing",
+        "unused-endpoint",
+        "method-discovery",
+        "patch-put-delete",
+        "content-type",
+        "hidden-functionality",
+        "price-or-stock-update"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/api-testing/lab-exploiting-unused-api-endpoint",
+      "path": "/web-security/api-testing/lab-exploiting-unused-api-endpoint",
+      "payload_shapes": [
+        "Probe an unused API endpoint with safe methods first, then test alternate methods/content types against an owned or low-impact object."
+      ],
+      "primary_method": "unused-api-endpoint-method-and-content-type-discovery",
+      "solution_read": true,
+      "solution_step_count": 11,
+      "title": "Finding and exploiting an unused API endpoint",
+      "url": "https://portswigger.net/web-security/api-testing/lab-exploiting-unused-api-endpoint",
+      "validation_checks": [
+        "Use only labs, owned APIs, or explicitly authorized API endpoints.",
+        "Capture baseline request/response, modified request/response, auth context, HTTP method, content type, and response body deltas.",
+        "Prefer low-impact test objects and owned accounts when probing methods, hidden parameters, or destructive endpoints.",
+        "Confirm server-side processing with a response/state change, not just client-side acceptance.",
+        "Preserve API documentation, JavaScript endpoint references, discovered JSON keys, and errors that explain internal API behavior.",
+        "Confirm an endpoint exists but is not exposed by normal UI flows.",
+        "Confirm an alternate method performs a state change or reveals privileged behavior unavailable through the front end."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "An API endpoint or documentation page is not a vulnerability by itself.",
+        "A 200 response is not impact unless data, authorization, state, or business logic changes.",
+        "Client-side hidden fields do not prove mass assignment; confirm server-side binding.",
+        "Different error messages are only leads unless they expose useful internal API behavior or enable impact.",
+        "Do not report destructive methods unless you prove authorization bypass or unsafe access using permitted test objects."
+      ],
+      "id": "5d91c4a0e2767106aefce961db7e938299e9506731dc1a2de30bb258a82c697a",
+      "input_surfaces": [
+        "GET API object response",
+        "POST/PATCH API request body",
+        "hidden JSON keys",
+        "invalid type probe",
+        "checkout or user update endpoint"
+      ],
+      "jshunter_artifacts": [
+        "api_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "admin_endpoints_clean.txt",
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_json_keys.txt",
+        "burp_interesting_responses.txt",
+        "js_analysis/endpoints_*.txt and hidden_params_*.txt"
+      ],
+      "method_tags": [
+        "api-testing",
+        "mass-assignment",
+        "auto-binding",
+        "hidden-json-field",
+        "get-post-schema-diff",
+        "chosen_discount",
+        "privilege-or-price-tampering"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability",
+      "path": "/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability",
+      "payload_shapes": [
+        "Diff API response fields against writable request fields, then add a hidden field with invalid and valid values to see whether it is bound server-side."
+      ],
+      "primary_method": "api-mass-assignment-hidden-json-field-binding",
+      "solution_read": true,
+      "solution_step_count": 10,
+      "title": "Exploiting a mass assignment vulnerability",
+      "url": "https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability",
+      "validation_checks": [
+        "Use only labs, owned APIs, or explicitly authorized API endpoints.",
+        "Capture baseline request/response, modified request/response, auth context, HTTP method, content type, and response body deltas.",
+        "Prefer low-impact test objects and owned accounts when probing methods, hidden parameters, or destructive endpoints.",
+        "Confirm server-side processing with a response/state change, not just client-side acceptance.",
+        "Preserve API documentation, JavaScript endpoint references, discovered JSON keys, and errors that explain internal API behavior.",
+        "Confirm the hidden field appears in API responses but not in normal update requests.",
+        "Confirm invalid values change server behavior and valid values change protected state."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "An API endpoint or documentation page is not a vulnerability by itself.",
+        "A 200 response is not impact unless data, authorization, state, or business logic changes.",
+        "Client-side hidden fields do not prove mass assignment; confirm server-side binding.",
+        "Different error messages are only leads unless they expose useful internal API behavior or enable impact.",
+        "Do not report destructive methods unless you prove authorization bypass or unsafe access using permitted test objects."
+      ],
+      "id": "4967cb9ad484265a5742afb7b567c2732e03c1753ec5232085b0d0fc48a426f5",
+      "input_surfaces": [
+        "REST path parameter",
+        "URL-encoded path separators",
+        "server-side internal API path",
+        "forgot-password or user endpoint",
+        "error messages"
+      ],
+      "jshunter_artifacts": [
+        "api_endpoints_clean.txt",
+        "auth_endpoints_clean.txt",
+        "admin_endpoints_clean.txt",
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_json_keys.txt",
+        "burp_interesting_responses.txt",
+        "js_analysis/endpoints_*.txt and hidden_params_*.txt"
+      ],
+      "method_tags": [
+        "api-testing",
+        "server-side-parameter-pollution",
+        "rest-url",
+        "path-traversal",
+        "encoded-slash",
+        "internal-api-path",
+        "parameter-truncation"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-rest-url",
+      "path": "/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-rest-url",
+      "payload_shapes": [
+        "In a lab/owned setup, inject encoded REST path separators or traversal sequences into a path parameter to influence the server-side internal API route."
+      ],
+      "primary_method": "server-side-parameter-pollution-rest-path-traversal",
+      "solution_read": true,
+      "solution_step_count": 14,
+      "title": "Exploiting server-side parameter pollution in a REST URL",
+      "url": "https://portswigger.net/web-security/api-testing/server-side-parameter-pollution/lab-exploiting-server-side-parameter-pollution-in-rest-url",
+      "validation_checks": [
+        "Use only labs, owned APIs, or explicitly authorized API endpoints.",
+        "Capture baseline request/response, modified request/response, auth context, HTTP method, content type, and response body deltas.",
+        "Prefer low-impact test objects and owned accounts when probing methods, hidden parameters, or destructive endpoints.",
+        "Confirm server-side processing with a response/state change, not just client-side acceptance.",
+        "Preserve API documentation, JavaScript endpoint references, discovered JSON keys, and errors that explain internal API behavior.",
+        "Confirm the server embeds the external path parameter into an internal REST URL.",
+        "Confirm path manipulation reaches a different internal resource or exposes a security-relevant field."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "api-documentation-driven-method-and-parameter-abuse": [
+      "Exploiting an API endpoint using documentation"
+    ],
+    "api-mass-assignment-hidden-json-field-binding": [
+      "Exploiting a mass assignment vulnerability"
+    ],
+    "server-side-parameter-pollution-query-string-field-discovery": [
+      "Exploiting server-side parameter pollution in a query string"
+    ],
+    "server-side-parameter-pollution-rest-path-traversal": [
+      "Exploiting server-side parameter pollution in a REST URL"
+    ],
+    "unused-api-endpoint-method-and-content-type-discovery": [
+      "Finding and exploiting an unused API endpoint"
+    ]
+  },
+  "solutions_read": 5,
+  "source": "https://portswigger.net/web-security/api-testing"
+}

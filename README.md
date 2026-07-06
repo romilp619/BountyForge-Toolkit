@@ -426,6 +426,149 @@ python3 jshunter.py --methodology-topic graphql
 
 After JS analysis, JSHunter writes `methodology_recommendations_<target>.md` with next checks mapped to findings and local HackTricks pages.
 
+## PortSwigger Academy Intelligence
+
+JSHunter includes a local PortSwigger Web Security Academy intelligence layer. It stores structured, derived methodology patterns for all indexed labs, not copied walkthrough prose. The patterns map real scan artifacts to testing ideas, validation steps, false-positive checks, and the official lab reference.
+
+Check coverage:
+
+```bash
+python3 jshunter.py portswigger-stats
+```
+
+Search lab-derived patterns:
+
+```bash
+python3 jshunter.py portswigger-patterns "jwt kid path traversal"
+python3 jshunter.py portswigger-patterns "graphql csrf form urlencoded mutation"
+python3 jshunter.py portswigger-patterns "web cache deception path delimiter"
+python3 jshunter.py portswigger-patterns "api mass assignment hidden json field"
+```
+
+Recommend PortSwigger checks from an existing target folder:
+
+```bash
+python3 jshunter.py portswigger-recommend ./results/example
+python3 jshunter.py portswigger-recommend ./burp_results
+```
+
+The index covers every PortSwigger lab currently bundled with JSHunter:
+
+```text
+31 categories
+274 labs indexed
+274/274 solution patterns mapped
+```
+
+Use these recommendations as guided methodology, not proof. A reportable finding still needs in-scope validation, reproducible behavior, impact, and false-positive elimination.
+
+## Hypothesis Engine
+
+The hypothesis engine reads JSHunter output, Burp captures, JS analysis, HackTricks context, CVE context, and PortSwigger patterns to produce a prioritized manual-validation queue.
+
+```bash
+python3 jshunter.py hypotheses ./results/example
+python3 jshunter.py hypotheses ./burp_results
+```
+
+Outputs are written into the input folder:
+
+```text
+jshunter_hypotheses_<timestamp>.json
+jshunter_hypotheses_<timestamp>.md
+```
+
+Open the Markdown report first. It explains the evidence basis, suggested checks, and why each item is still a hypothesis until validated.
+
+## Burp Intelligence
+
+JSHunter can import Burp HTTP history XML or sync live Burp MCP history into clean local files that the hypothesis engine can read.
+
+Import exported Burp XML:
+
+```bash
+python3 jshunter.py burp-import burp-history.xml -o ./burp_results --burp-include-responses
+```
+
+Sync live Burp MCP history:
+
+```bash
+python3 jshunter.py burp-mcp-sync \
+  --sse-url http://127.0.0.1:9876 \
+  --mcp-max-items 500 \
+  --burp-include-responses \
+  -o ./burp_results
+```
+
+Optional target filter:
+
+```bash
+python3 jshunter.py burp-mcp-sync \
+  --sse-url http://127.0.0.1:9876 \
+  --burp-target example.com \
+  --mcp-max-items 500 \
+  --burp-include-responses \
+  -o ./burp_results
+```
+
+Generated files include:
+
+```text
+burp_requests.jsonl
+burp_requests_pretty.txt
+burp_urls.txt
+burp_params.txt
+burp_json_keys.txt
+burp_auth_flows.txt
+burp_uploads.txt
+burp_graphql.txt
+burp_interesting_responses.txt
+burp_report.md
+```
+
+If MCP output is truncated by the proxy, use Burp/Logger++ XML/JSON export and import it with `burp-import` for full request and response bodies.
+
+## CVE Intelligence
+
+JSHunter can index local CVE sources and match technology/version evidence against known CVE records.
+
+```bash
+python3 jshunter.py cve-build --cvelist-path ~/cvelistV5 --local-cves-path ~/CVEs
+python3 jshunter.py cve-stats
+python3 jshunter.py cve-search "jquery 3.4.1 xss"
+```
+
+CVE matches are leads. Confirm the exact library, version, reachable code path, vulnerable configuration, and impact before reporting.
+
+## JS Resume, Cache, and Beautify
+
+The JS analysis stage is resumable. JSHunter writes live checkpoints and a fetch cache so interrupted runs can continue without re-analyzing everything.
+
+Important paths:
+
+```text
+<target>/js_analysis/fetched_js/
+<target>/js_analysis/checkpoint_jshunter_<target>.json
+<target>/js_analysis/checkpoint_*
+<target>/js_analysis/jshunter_<target>_<timestamp>.json
+<target>/js_analysis/jshunter_<target>_<timestamp>.html
+```
+
+Guided mode shows these paths before analysis starts. If a checkpoint exists, choose resume to skip already analyzed JS URLs.
+
+Recommended large-target settings:
+
+```text
+Max JS files to analyze: 0
+Threads for fetching: 20-40
+Threads for JS analysis: 20-40
+Beautify/deobfuscate: Y
+Aggressive static string cleanup: N
+Max deobfuscated files to save: 200-500
+```
+
+For very large targets, analyze in batches rather than forcing all files through beautification at once. This keeps memory stable and preserves useful checkpoints.
+
 ## Interactive Mode
 
 Run the guided recon pipeline:

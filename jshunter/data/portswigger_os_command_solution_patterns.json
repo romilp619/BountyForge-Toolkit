@@ -1,0 +1,269 @@
+{
+  "source": "https://portswigger.net/web-security/os-command-injection",
+  "generated_at": "2026-07-06T09:41:05Z",
+  "content_policy_note": "Derived OS command injection methodology summaries only. Full PortSwigger solution text is not copied.",
+  "category": "OS command injection",
+  "category_id": "os-command-injection",
+  "lab_count": 5,
+  "solutions_read": 5,
+  "methodology_groups": {
+    "asynchronous-execution": 2,
+    "blind-command-injection": 4,
+    "collaborator-validation": 2,
+    "command-separator": 1,
+    "command-substitution": 1,
+    "data-in-subdomain-proof": 1,
+    "dns-callback": 2,
+    "feedback-form-parameter": 3,
+    "file-retrieval-follow-up": 1,
+    "in-band-output": 1,
+    "oob-data-exfiltration": 1,
+    "oob-interaction": 1,
+    "os-command-injection": 5,
+    "output-redirection": 1,
+    "ping-delay": 1,
+    "response-output-disclosure": 1,
+    "retrievable-output-file": 1,
+    "shell-metacharacter-injection": 1,
+    "stock-check-parameter": 1,
+    "time-delay": 1,
+    "timing-side-channel": 1,
+    "web-root-write": 1
+  },
+  "labs": [
+    {
+      "id": "2b08de150e353dc1c0057519f466a55a0ca4a7901b2469d56ef7d2a80eddeaa6",
+      "title": "OS command injection, simple case",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/os-command-injection/lab-simple",
+      "path": "/web-security/os-command-injection/lab-simple",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "primary_method": "in-band-command-injection",
+      "method_tags": [
+        "os-command-injection",
+        "in-band-output",
+        "shell-metacharacter-injection",
+        "command-separator",
+        "stock-check-parameter",
+        "response-output-disclosure"
+      ],
+      "input_surfaces": [
+        "stock checker request parameters",
+        "numeric product/store identifiers later interpolated into shell commands",
+        "POST body parameters observed in Burp or param URL artifacts"
+      ],
+      "payload_shapes": [
+        "append a shell command separator plus a harmless proof command and inspect the HTTP response for command output"
+      ],
+      "validation_checks": [
+        "Only run command-injection validation against labs, owned systems, or explicitly authorized in-scope targets.",
+        "Start with harmless proof commands and timing/OOB markers before attempting any broader impact proof.",
+        "Confirm the vulnerable parameter is processed server-side and that evidence is repeatable.",
+        "Compare a normal response with the injected response and require command-output evidence in-band.",
+        "Try each candidate parameter independently so the root-cause parameter is clear in the report."
+      ],
+      "false_positive_checks": [
+        "Do not report reflected input as command output unless the response contains server-generated proof.",
+        "Repeat with a second harmless proof marker to rule out cached or static content."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/os-command-injection/lab-simple"
+    },
+    {
+      "id": "28bda028c1ba840a8f4fccaaad3739fdc8d8e2d195f348c0db992cbcd6971cbf",
+      "title": "Blind OS command injection with time delays",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/os-command-injection/lab-blind-time-delays",
+      "path": "/web-security/os-command-injection/lab-blind-time-delays",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "primary_method": "blind-command-injection-time-delay",
+      "method_tags": [
+        "os-command-injection",
+        "blind-command-injection",
+        "time-delay",
+        "ping-delay",
+        "feedback-form-parameter",
+        "timing-side-channel"
+      ],
+      "input_surfaces": [
+        "feedback form parameters",
+        "email/contact fields passed into server-side shell commands",
+        "authenticated or unauthenticated form submissions captured from Burp"
+      ],
+      "payload_shapes": [
+        "inject a command separator plus a short delay primitive and compare response timing against baseline"
+      ],
+      "validation_checks": [
+        "Only run command-injection validation against labs, owned systems, or explicitly authorized in-scope targets.",
+        "Start with harmless proof commands and timing/OOB markers before attempting any broader impact proof.",
+        "Confirm the vulnerable parameter is processed server-side and that evidence is repeatable.",
+        "Measure multiple baselines and multiple injected requests because network jitter can mimic delay.",
+        "Keep delay low enough to avoid denial-of-service risk while still exceeding normal variance."
+      ],
+      "false_positive_checks": [
+        "Require consistent timing delta across repeats, not a single slow response.",
+        "Check whether the same endpoint is naturally slow under normal input."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/os-command-injection/lab-blind-time-delays"
+    },
+    {
+      "id": "794c7ab29027c16b9a3fab84326c6f313a8af27a96f1833828edd38b26a4aca7",
+      "title": "Blind OS command injection with output redirection",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/os-command-injection/lab-blind-output-redirection",
+      "path": "/web-security/os-command-injection/lab-blind-output-redirection",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "primary_method": "blind-command-injection-output-redirection",
+      "method_tags": [
+        "os-command-injection",
+        "blind-command-injection",
+        "output-redirection",
+        "web-root-write",
+        "retrievable-output-file",
+        "feedback-form-parameter",
+        "file-retrieval-follow-up"
+      ],
+      "input_surfaces": [
+        "feedback form parameters",
+        "server-side command execution with no direct response output",
+        "web-accessible file/image retrieval endpoint"
+      ],
+      "payload_shapes": [
+        "redirect harmless command output to an authorized web-accessible file path and retrieve it through a static/file endpoint"
+      ],
+      "validation_checks": [
+        "Only run command-injection validation against labs, owned systems, or explicitly authorized in-scope targets.",
+        "Start with harmless proof commands and timing/OOB markers before attempting any broader impact proof.",
+        "Confirm the vulnerable parameter is processed server-side and that evidence is repeatable.",
+        "Only use writable web paths in labs or when explicitly approved by rules of engagement.",
+        "Retrieve the proof file through the application and clean up the file when possible."
+      ],
+      "false_positive_checks": [
+        "Verify the retrieved file content is newly created by your request and not pre-existing.",
+        "Use unique proof filenames to avoid collision with other testers or cached files."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/os-command-injection/lab-blind-output-redirection"
+    },
+    {
+      "id": "6e6e115e1981ae822b7e41fcaccbc1cb96a5d85b63b42b80e3e6d35565209752",
+      "title": "Blind OS command injection with out-of-band interaction",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/os-command-injection/lab-blind-out-of-band",
+      "path": "/web-security/os-command-injection/lab-blind-out-of-band",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "primary_method": "blind-command-injection-oob-callback",
+      "method_tags": [
+        "os-command-injection",
+        "blind-command-injection",
+        "oob-interaction",
+        "dns-callback",
+        "collaborator-validation",
+        "feedback-form-parameter",
+        "asynchronous-execution"
+      ],
+      "input_surfaces": [
+        "feedback form parameters",
+        "server-side command execution with no response impact",
+        "OOB-capable DNS/HTTP callback proof channel"
+      ],
+      "payload_shapes": [
+        "inject a command separator plus a DNS lookup to an authorized collaborator/interactsh-style domain"
+      ],
+      "validation_checks": [
+        "Only run command-injection validation against labs, owned systems, or explicitly authorized in-scope targets.",
+        "Start with harmless proof commands and timing/OOB markers before attempting any broader impact proof.",
+        "Confirm the vulnerable parameter is processed server-side and that evidence is repeatable.",
+        "Use only callback domains you control or an approved collaborator service.",
+        "Poll for OOB interactions and record timestamp, source, target parameter, and callback token."
+      ],
+      "false_positive_checks": [
+        "Correlate each callback with a unique token so unrelated DNS traffic is not mistaken for proof.",
+        "Repeat once with a fresh token if asynchronous execution causes delayed evidence."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/os-command-injection/lab-blind-out-of-band"
+    },
+    {
+      "id": "3c2c7dc2a5f53dc680195c18c290e82bc97c28f599414db388cf8cf96cb72bf5",
+      "title": "Blind OS command injection with out-of-band data exfiltration",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/os-command-injection/lab-blind-out-of-band-data-exfiltration",
+      "path": "/web-security/os-command-injection/lab-blind-out-of-band-data-exfiltration",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "primary_method": "blind-command-injection-oob-data-exfiltration",
+      "method_tags": [
+        "os-command-injection",
+        "blind-command-injection",
+        "oob-data-exfiltration",
+        "dns-callback",
+        "command-substitution",
+        "collaborator-validation",
+        "data-in-subdomain-proof",
+        "asynchronous-execution"
+      ],
+      "input_surfaces": [
+        "feedback form parameters",
+        "server-side command execution with no direct response output",
+        "OOB DNS callback channel where command output can be embedded in a subdomain"
+      ],
+      "payload_shapes": [
+        "embed harmless command output into an OOB DNS lookup under an authorized callback domain"
+      ],
+      "validation_checks": [
+        "Only run command-injection validation against labs, owned systems, or explicitly authorized in-scope targets.",
+        "Start with harmless proof commands and timing/OOB markers before attempting any broader impact proof.",
+        "Confirm the vulnerable parameter is processed server-side and that evidence is repeatable.",
+        "In real programs, avoid extracting sensitive data unless explicitly permitted; use a benign marker or identity proof.",
+        "Capture the callback request and decoded proof value in the report evidence."
+      ],
+      "false_positive_checks": [
+        "Use a unique callback token and proof value so stale collaborator interactions are excluded.",
+        "Confirm the value came from the target environment, not from local tooling or browser-side JavaScript."
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/os-command-injection/lab-blind-out-of-band-data-exfiltration"
+    }
+  ]
+}

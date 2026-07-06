@@ -1,0 +1,409 @@
+{
+  "category": "HTTP Host header attacks",
+  "category_id": "http-host-header-attacks",
+  "content_policy_note": "Derived HTTP Host header methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 7,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "16d6e2494470f17d6186fd7f07dc9c7e2220de7ca3d8380fdc86806783644273",
+      "input_surfaces": [
+        "POST /forgot-password",
+        "Host header",
+        "password reset email link",
+        "temp-forgot-password-token"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "host-header-password-reset",
+        "password-reset-poisoning",
+        "host-to-reset-link",
+        "reset-token-leak",
+        "email-link-generation"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-basic-password-reset-poisoning",
+      "path": "/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-basic-password-reset-poisoning",
+      "payload_shapes": [
+        "Change Host to an owned callback host while requesting a reset for a lab/owned account and verify the reset link host changes."
+      ],
+      "primary_method": "host-header-password-reset-link-poisoning",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Basic password reset poisoning",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-basic-password-reset-poisoning",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm Host is reflected into password reset links.",
+        "Confirm the reset token reaches the controlled callback host in lab/authorized scope.",
+        "Confirm the token can complete reset only in the lab or owned test flow."
+      ]
+    },
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "5a48933f3a964cb3a951fad54ed62078c63e81e3fcd2df74d5712dc626d14b50",
+      "input_surfaces": [
+        "/robots.txt",
+        "/admin",
+        "Host header",
+        "localhost trust check"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "authentication-bypass",
+        "localhost-trust",
+        "admin-panel-bypass",
+        "robots-admin-discovery",
+        "host-based-access-control"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-authentication-bypass",
+      "path": "/web-security/host-header/exploiting/lab-host-header-authentication-bypass",
+      "payload_shapes": [
+        "Request an admin route with Host set to localhost or an internal host value to test host-based local-user trust."
+      ],
+      "primary_method": "localhost-host-header-admin-auth-bypass",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Host header authentication bypass",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-authentication-bypass",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm the admin route is normally denied.",
+        "Confirm the error or behavior indicates local-user/host trust.",
+        "Confirm Host: localhost changes server-side authorization behavior."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "2d282e25fbe71276663267bbae9175c2dbf0fd2f4916ca195823cf7c8a7d2cbf",
+      "input_surfaces": [
+        "GET /",
+        "duplicate Host headers",
+        "absolute script import",
+        "X-Cache/Age headers"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "host-header-cache-poisoning",
+        "duplicate-host-header",
+        "ambiguous-request-parsing",
+        "script-import-poisoning",
+        "x-cache-proof"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-web-cache-poisoning-via-ambiguous-requests",
+      "path": "/web-security/host-header/exploiting/lab-host-header-web-cache-poisoning-via-ambiguous-requests",
+      "payload_shapes": [
+        "Send two Host headers where validation/routing uses one value but resource generation or cache storage uses another."
+      ],
+      "primary_method": "duplicate-host-header-cache-poisoning",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Web cache poisoning via ambiguous requests",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-web-cache-poisoning-via-ambiguous-requests",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm a second Host header is ignored for routing but reflected in an absolute resource URL.",
+        "Confirm the response is cached and later served without the second Host header.",
+        "Use a cache buster while validating to avoid broad shared-cache impact."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "2744f28d772f25b5878c7fba870871916535bc5ae1458431fb62c5517346c62e",
+      "input_surfaces": [
+        "Host header",
+        "middleware outbound request",
+        "Burp Collaborator callback",
+        "internal 192.168.x.x virtual host"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "routing-based-ssrf",
+        "host-header-to-middleware-request",
+        "collaborator-proof",
+        "internal-admin-panel",
+        "virtual-host-routing"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-routing-based-ssrf",
+      "path": "/web-security/host-header/exploiting/lab-host-header-routing-based-ssrf",
+      "payload_shapes": [
+        "Use a collaborator host to confirm outbound routing, then validate only authorized/lab internal host routing behavior."
+      ],
+      "primary_method": "host-header-routing-based-ssrf-internal-vhost",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Routing-based SSRF",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-routing-based-ssrf",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm arbitrary Host causes an outbound middleware request to a controlled callback.",
+        "Confirm a specific internal host produces a distinct admin-panel response.",
+        "Keep internal range probing limited to lab/authorized ranges."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "fda358647ac3a4c7d8145cfc890d3191223eb52ffb099df6764d75a6e1c7d772",
+      "input_surfaces": [
+        "absolute-form request target",
+        "Host header",
+        "front-end host validation",
+        "backend routing"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "routing-based-ssrf",
+        "absolute-url-request-line",
+        "flawed-request-parsing",
+        "host-validation-bypass",
+        "internal-admin-panel"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-ssrf-via-flawed-request-parsing",
+      "path": "/web-security/host-header/exploiting/lab-host-header-ssrf-via-flawed-request-parsing",
+      "payload_shapes": [
+        "Use an absolute URL in the request line so validation follows the request target while routing follows the Host header."
+      ],
+      "primary_method": "absolute-url-request-line-host-header-ssrf",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "SSRF via flawed request parsing",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-ssrf-via-flawed-request-parsing",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm changing Host alone is blocked.",
+        "Confirm absolute-form request line changes validation behavior.",
+        "Confirm Host then controls backend routing to callback or authorized internal host."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "3c3f012cd1e1e6555dfc01b4bdddb6740a83ec699d85741398157fdb74985d78",
+      "input_surfaces": [
+        "single TCP/TLS connection",
+        "first request Host validation",
+        "second request internal Host",
+        "Connection: keep-alive"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "connection-state-attack",
+        "single-connection-request-sequence",
+        "keep-alive-host-confusion",
+        "routing-based-ssrf",
+        "browser-powered-desync-related"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-host-validation-bypass-via-connection-state-attack",
+      "path": "/web-security/host-header/exploiting/lab-host-header-host-validation-bypass-via-connection-state-attack",
+      "payload_shapes": [
+        "Send a valid first request and an internal-host second request over the same kept-alive connection to test connection-scoped host trust."
+      ],
+      "primary_method": "connection-state-host-validation-bypass",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Host validation bypass via connection state attack",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/lab-host-header-host-validation-bypass-via-connection-state-attack",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm the internal Host request fails when sent alone.",
+        "Confirm a valid-host first request changes the second request behavior on the same connection.",
+        "Record both responses and prove the second response came from the internal/admin route."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "Changing Host and still receiving a page is not a vulnerability unless it controls a security-relevant URL, route, cache key, or trust decision.",
+        "Confirm whether the front end, backend, cache, and application parse the host differently before reporting.",
+        "Do not confuse browser redirects, proxy rewrites, or CDN error pages with backend Host header trust.",
+        "For password reset poisoning, prove that the generated email/link/body contains attacker-controlled host content."
+      ],
+      "id": "cc59db27660d3e229c5a571225af7fbcb86b736ce42580c13b79df712f01f9ee",
+      "input_surfaces": [
+        "POST /forgot-password",
+        "Host header port component",
+        "raw HTML email",
+        "unsanitized link attribute"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "response headers: Location, X-Cache, Set-Cookie"
+      ],
+      "method_tags": [
+        "host-header-attack",
+        "host-header-password-reset",
+        "password-reset-poisoning",
+        "dangling-markup",
+        "host-port-injection",
+        "raw-email-html",
+        "generated-password-leak"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-password-reset-poisoning-via-dangling-markup",
+      "path": "/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-password-reset-poisoning-via-dangling-markup",
+      "payload_shapes": [
+        "Inject controlled dangling markup through the Host port component where raw email HTML embeds the host inside a quoted attribute."
+      ],
+      "primary_method": "host-header-port-dangling-markup-email-exfiltration",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Password reset poisoning via dangling markup",
+      "url": "https://portswigger.net/web-security/host-header/exploiting/password-reset-poisoning/lab-host-header-password-reset-poisoning-via-dangling-markup",
+      "validation_checks": [
+        "Use only labs, owned systems, or explicitly authorized in-scope applications.",
+        "Record the baseline request, modified Host/override-header request, response status, Location/body changes, and any cache or callback proof.",
+        "Prefer harmless collaborator/callback probes before testing internal routing or state-changing actions.",
+        "Do not scan internal ranges or poison shared caches outside explicit rules of engagement.",
+        "Confirm changing the host name is rejected but a non-numeric port is accepted.",
+        "Confirm the port value is reflected unsafely in raw email HTML.",
+        "Confirm the controlled callback receives the remainder of the email body in lab/authorized scope."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "absolute-url-request-line": 1,
+    "admin-panel-bypass": 1,
+    "ambiguous-request-parsing": 1,
+    "authentication-bypass": 1,
+    "browser-powered-desync-related": 1,
+    "collaborator-proof": 1,
+    "connection-state-attack": 1,
+    "dangling-markup": 1,
+    "duplicate-host-header": 1,
+    "email-link-generation": 1,
+    "flawed-request-parsing": 1,
+    "generated-password-leak": 1,
+    "host-based-access-control": 1,
+    "host-header-attack": 7,
+    "host-header-cache-poisoning": 1,
+    "host-header-password-reset": 2,
+    "host-header-to-middleware-request": 1,
+    "host-port-injection": 1,
+    "host-to-reset-link": 1,
+    "host-validation-bypass": 1,
+    "internal-admin-panel": 2,
+    "keep-alive-host-confusion": 1,
+    "localhost-trust": 1,
+    "password-reset-poisoning": 2,
+    "raw-email-html": 1,
+    "reset-token-leak": 1,
+    "robots-admin-discovery": 1,
+    "routing-based-ssrf": 3,
+    "script-import-poisoning": 1,
+    "single-connection-request-sequence": 1,
+    "virtual-host-routing": 1,
+    "x-cache-proof": 1
+  },
+  "solutions_read": 7,
+  "source": "https://portswigger.net/web-security/host-header"
+}

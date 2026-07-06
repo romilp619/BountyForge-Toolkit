@@ -1,0 +1,335 @@
+{
+  "source": "https://portswigger.net/web-security/ssrf",
+  "generated_at": "2026-07-06T09:20:13.796654Z",
+  "content_policy_note": "Derived SSRF methodology summaries only. Full PortSwigger solution text is not copied.",
+  "category": "Server-side request forgery (SSRF)",
+  "category_id": "server-side-request-forgery-ssrf",
+  "lab_count": 7,
+  "solutions_read": 7,
+  "methodology_groups": {
+    "analytics-fetch": 1,
+    "backend-ip-range": 1,
+    "blacklist-bypass": 1,
+    "blind-ssrf": 2,
+    "dns-callback": 1,
+    "double-url-encoding": 1,
+    "fragment-double-encoding": 1,
+    "header-based-url-fetch": 2,
+    "hostname-validation-bypass": 1,
+    "http-callback": 1,
+    "in-band-response-disclosure": 1,
+    "internal-admin-interface": 5,
+    "internal-network-target": 3,
+    "localhost-target": 1,
+    "loopback-alias": 1,
+    "oob-command-callback": 1,
+    "oob-interaction": 1,
+    "open-redirect-chain": 1,
+    "path-keyword-bypass": 1,
+    "port-8080": 1,
+    "redirect-following-fetcher": 1,
+    "referer-header-source": 2,
+    "same-origin-allowlist-bypass": 1,
+    "shellshock-chain": 1,
+    "ssrf": 7,
+    "state-changing-internal-action": 1,
+    "status-code-differential": 1,
+    "url-fetch-parameter": 5,
+    "user-agent-forwarding": 1,
+    "userinfo-parser-confusion": 1,
+    "whitelist-bypass": 1
+  },
+  "labs": [
+    {
+      "title": "Basic SSRF against the local server",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-localhost",
+      "primary_method": "url-parameter-localhost-fetch",
+      "method_tags": [
+        "ssrf",
+        "url-fetch-parameter",
+        "localhost-target",
+        "internal-admin-interface",
+        "in-band-response-disclosure",
+        "state-changing-internal-action"
+      ],
+      "input_surfaces": [
+        "stockApi or URL-like parameter",
+        "server-side fetch endpoint",
+        "localhost/internal admin path"
+      ],
+      "payload_shapes": [
+        "replace the external stock URL with a localhost/internal URL and observe fetched response"
+      ],
+      "validation_checks": [
+        "Identify parameters that cause the server to fetch a URL, not the browser.",
+        "Use harmless in-scope internal paths first and confirm the internal response is returned.",
+        "Only perform state-changing internal actions in labs or explicit authorization."
+      ],
+      "id": "846c1ddd4b047bebd5a96e434568c5603bb750446fd7d006ce152422cd77bc5f",
+      "path": "/web-security/ssrf/lab-basic-ssrf-against-localhost",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-localhost"
+    },
+    {
+      "title": "Basic SSRF against another back-end system",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-backend-system",
+      "primary_method": "internal-network-range-discovery",
+      "method_tags": [
+        "ssrf",
+        "url-fetch-parameter",
+        "internal-network-target",
+        "backend-ip-range",
+        "port-8080",
+        "status-code-differential",
+        "internal-admin-interface"
+      ],
+      "input_surfaces": [
+        "stockApi or URL-like parameter",
+        "private IP ranges",
+        "internal service port"
+      ],
+      "payload_shapes": [
+        "vary host/IP in a server-side fetch parameter and compare status/length/title differences"
+      ],
+      "validation_checks": [
+        "Throttle internal range validation and stay within allowed scope.",
+        "Look for a single host/status/body difference that confirms an internal service.",
+        "Document the exact request showing server-side, not client-side, access."
+      ],
+      "id": "128670d6b5cbb0fe430344f999d398017093ba924b91f212503ef5d6660fcbe2",
+      "path": "/web-security/ssrf/lab-basic-ssrf-against-backend-system",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-backend-system"
+    },
+    {
+      "title": "Blind SSRF with out-of-band detection",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/ssrf/blind/lab-out-of-band-detection",
+      "primary_method": "referer-header-blind-ssrf-oob",
+      "method_tags": [
+        "ssrf",
+        "blind-ssrf",
+        "header-based-url-fetch",
+        "referer-header-source",
+        "analytics-fetch",
+        "oob-interaction",
+        "dns-callback",
+        "http-callback"
+      ],
+      "input_surfaces": [
+        "Referer header",
+        "analytics crawler/fetcher",
+        "OOB callback domain"
+      ],
+      "payload_shapes": [
+        "place a controlled callback URL in a header that backend analytics later fetches"
+      ],
+      "validation_checks": [
+        "Use an authorized callback domain such as Burp Collaborator/Interactsh.",
+        "Poll for DNS/HTTP interactions after the request because backend fetches can be asynchronous.",
+        "Confirm the vulnerable source is the server-side component, not browser prefetching."
+      ],
+      "id": "64365572782b6aec3e0eaba10ff79a7a1009ad9a72694a0092bf641e93fbd900",
+      "path": "/web-security/ssrf/blind/lab-out-of-band-detection",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/blind/lab-out-of-band-detection"
+    },
+    {
+      "title": "SSRF with blacklist-based input filter",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/ssrf/lab-ssrf-with-blacklist-filter",
+      "primary_method": "blacklist-bypass-loopback-and-double-encoding",
+      "method_tags": [
+        "ssrf",
+        "url-fetch-parameter",
+        "blacklist-bypass",
+        "loopback-alias",
+        "double-url-encoding",
+        "path-keyword-bypass",
+        "internal-admin-interface"
+      ],
+      "input_surfaces": [
+        "URL-like parameter",
+        "blocked localhost/127.0.0.1 host",
+        "blocked admin path keyword"
+      ],
+      "payload_shapes": [
+        "use loopback aliases and double-encoded path characters to bypass naive blacklist checks"
+      ],
+      "validation_checks": [
+        "Compare blocked and bypass candidate URLs to identify which token is filtered.",
+        "Try parser-equivalent loopback forms only in authorized tests.",
+        "Verify the final response is from the internal target, not an application error page."
+      ],
+      "id": "7cbfb3b132300a9fc2ede58422c5aa284bb4e172d165eca329a2a0962b11f7fa",
+      "path": "/web-security/ssrf/lab-ssrf-with-blacklist-filter",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/lab-ssrf-with-blacklist-filter"
+    },
+    {
+      "title": "SSRF with filter bypass via open redirection vulnerability",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/ssrf/lab-ssrf-filter-bypass-via-open-redirection",
+      "primary_method": "open-redirect-to-internal-ssrf-chain",
+      "method_tags": [
+        "ssrf",
+        "url-fetch-parameter",
+        "open-redirect-chain",
+        "same-origin-allowlist-bypass",
+        "redirect-following-fetcher",
+        "internal-network-target",
+        "internal-admin-interface"
+      ],
+      "input_surfaces": [
+        "URL-like parameter restricted to local app",
+        "open redirect path parameter",
+        "internal URL in redirect target"
+      ],
+      "payload_shapes": [
+        "feed the fetcher a same-origin URL that redirects to the forbidden internal target"
+      ],
+      "validation_checks": [
+        "Find open redirects on the allowed host and confirm the server-side fetcher follows redirects.",
+        "Ensure the redirect target is internal and the response body/status proves the chain.",
+        "Track both root causes in the report: redirect primitive plus SSRF fetch behavior."
+      ],
+      "id": "ec7ffa1c32b5212f20c1ac9f09c2eec03268058f70e5c5ca5d1c597f8f17b149",
+      "path": "/web-security/ssrf/lab-ssrf-filter-bypass-via-open-redirection",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt",
+        "redirect_candidates.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/lab-ssrf-filter-bypass-via-open-redirection"
+    },
+    {
+      "title": "Blind SSRF with Shellshock exploitation",
+      "difficulty": "EXPERT",
+      "url": "https://portswigger.net/web-security/ssrf/blind/lab-shellshock-exploitation",
+      "primary_method": "blind-ssrf-shellshock-chain",
+      "method_tags": [
+        "ssrf",
+        "blind-ssrf",
+        "header-based-url-fetch",
+        "referer-header-source",
+        "user-agent-forwarding",
+        "shellshock-chain",
+        "internal-network-target",
+        "oob-command-callback"
+      ],
+      "input_surfaces": [
+        "Referer header internal target",
+        "User-Agent forwarded to internal service",
+        "OOB DNS callback"
+      ],
+      "payload_shapes": [
+        "combine blind SSRF to an internal CGI-like service with a harmless command callback marker"
+      ],
+      "validation_checks": [
+        "First prove blind SSRF and that the internal request includes controllable headers.",
+        "Only run benign callback commands in lab or explicit authorized environments.",
+        "Use OOB evidence to identify the internal host/service and command context."
+      ],
+      "id": "39a545e87380b452203527f464bfc36f1e8b129df9b533c01f5f8d7def8b50df",
+      "path": "/web-security/ssrf/blind/lab-shellshock-exploitation",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/blind/lab-shellshock-exploitation"
+    },
+    {
+      "title": "SSRF with whitelist-based input filter",
+      "difficulty": "EXPERT",
+      "url": "https://portswigger.net/web-security/ssrf/lab-ssrf-with-whitelist-filter",
+      "primary_method": "whitelist-bypass-userinfo-fragment-parser-confusion",
+      "method_tags": [
+        "ssrf",
+        "url-fetch-parameter",
+        "whitelist-bypass",
+        "userinfo-parser-confusion",
+        "fragment-double-encoding",
+        "hostname-validation-bypass",
+        "internal-admin-interface"
+      ],
+      "input_surfaces": [
+        "URL-like parameter with hostname whitelist",
+        "embedded credentials/userinfo",
+        "fragment delimiter parsing"
+      ],
+      "payload_shapes": [
+        "use userinfo plus encoded fragment delimiter to satisfy whitelist parsing while backend connects elsewhere"
+      ],
+      "validation_checks": [
+        "Identify whether validation and fetching use different URL parsers or decode order.",
+        "Test userinfo and encoded delimiter behavior with harmless hosts first.",
+        "Confirm the backend connects to the intended internal host while the whitelist token remains present."
+      ],
+      "id": "4ee150d95f724f83fb826019fae0e18e8e4e603666e61c7d72d6be81d146fa48",
+      "path": "/web-security/ssrf/lab-ssrf-with-whitelist-filter",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "param_urls_clean.txt",
+        "api_endpoints_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/ssrf/lab-ssrf-with-whitelist-filter"
+    }
+  ]
+}

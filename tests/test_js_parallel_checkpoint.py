@@ -8,6 +8,7 @@ from jshunter.cli import (
     _analyze_js_parallel_checkpoint,
     _extract_content_type_js_urls,
     _extract_hidden_params_from_js,
+    _generate_hidden_param_post_templates,
     _generate_hidden_param_urls,
     _run_static_deobfuscation,
     _read_cached_js,
@@ -107,6 +108,36 @@ class JSParallelCheckpointTests(unittest.TestCase):
             "https://example.test/search?q=old&redirectUrl=jshunter_hidden_param_probe",
             "https://example.test/search?q=old&siteKey=jshunter_hidden_param_probe",
         ])
+
+    def test_generate_hidden_param_post_templates_include_form_and_json(self):
+        params = [{"param": "siteKey"}]
+        bases = ["https://example.test/search"]
+
+        templates = _generate_hidden_param_post_templates(params, bases, max_params=1, max_templates=10)
+
+        self.assertEqual(len(templates), 2)
+        content_types = {item["content_type"] for item in templates}
+        bodies = {item["body"] for item in templates}
+        self.assertEqual(content_types, {"application/x-www-form-urlencoded", "application/json"})
+        self.assertEqual({item["method"] for item in templates}, {"POST"})
+        self.assertIn("siteKey=jshunter_hidden_param_probe", bodies)
+        self.assertIn('{"siteKey":"jshunter_hidden_param_probe"}', bodies)
+
+    def test_generate_hidden_param_templates_can_include_http_query_method(self):
+        params = [{"param": "siteKey"}]
+        bases = ["https://example.test/search"]
+
+        templates = _generate_hidden_param_post_templates(
+            params,
+            bases,
+            max_params=1,
+            max_templates=10,
+            include_query_method=True,
+        )
+
+        self.assertEqual(len(templates), 4)
+        self.assertEqual({item["method"] for item in templates}, {"POST", "QUERY"})
+        self.assertTrue(any(item["method"] == "QUERY" and item["content_type"] == "application/json" for item in templates))
 
     def test_static_deobfuscation_saves_transformed_content(self):
         with tempfile.TemporaryDirectory() as tmp:

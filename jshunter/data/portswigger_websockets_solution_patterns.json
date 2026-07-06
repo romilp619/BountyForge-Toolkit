@@ -1,0 +1,192 @@
+{
+  "category": "WebSockets",
+  "category_id": "websockets",
+  "content_policy_note": "Derived WebSocket methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 3,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "A WebSocket endpoint alone is not a vulnerability; require a state-changing or cross-user impact.",
+        "Do not report client-side encoding differences unless server-side processing can be bypassed.",
+        "Distinguish connection errors, bans, and reconnect failures from exploitable authorization issues.",
+        "For cross-site WebSocket hijacking, confirm cookies are sent and the handshake lacks meaningful CSRF/origin protection."
+      ],
+      "id": "dddcbacfe04eccc56d7fbf70f27dd50a1732bc533a5f5237a067a80651ef4bab",
+      "input_surfaces": [
+        "WebSocket chat message body",
+        "Burp WebSockets history",
+        "client-side HTML encoding before send",
+        "support-agent message rendering sink"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "Burp WebSockets history export",
+        "page_capture JSON network/routes"
+      ],
+      "method_tags": [
+        "websocket",
+        "websocket-message-tampering",
+        "chat-message-xss",
+        "client-side-encoding-bypass",
+        "support-agent-impact",
+        "stored-or-reflected-websocket-xss"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/websockets/lab-manipulating-messages-to-exploit-vulnerabilities",
+      "path": "/web-security/websockets/lab-manipulating-messages-to-exploit-vulnerabilities",
+      "payload_shapes": [
+        "Send a harmless marker through the UI, then intercept the WebSocket message and replace the encoded value with raw HTML/event-handler input in the lab.",
+        "Compare UI-submitted encoding with directly modified WebSocket frames."
+      ],
+      "primary_method": "websocket-message-tampering-client-encoding-bypass",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Manipulating WebSocket messages to exploit vulnerabilities",
+      "url": "https://portswigger.net/web-security/websockets/lab-manipulating-messages-to-exploit-vulnerabilities",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized in-scope applications.",
+        "Capture the WebSocket handshake request and the message stream before modifying anything.",
+        "Record the original message, modified message, server response, connection state, and visible impact.",
+        "Confirm the impact occurs server-side or in another authorized browser context, not only in your local UI.",
+        "Prove the browser UI encodes the dangerous character before sending.",
+        "Prove direct WebSocket message tampering bypasses that client-side encoding.",
+        "Confirm the rendered message executes or displays impact in the intended lab receiver context."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A WebSocket endpoint alone is not a vulnerability; require a state-changing or cross-user impact.",
+        "Do not report client-side encoding differences unless server-side processing can be bypassed.",
+        "Distinguish connection errors, bans, and reconnect failures from exploitable authorization issues.",
+        "For cross-site WebSocket hijacking, confirm cookies are sent and the handshake lacks meaningful CSRF/origin protection."
+      ],
+      "id": "a15ec3915bdc09700eea6c9fd20970de0aaf2bfbb87b3e7ec3d8d9800b8e542d",
+      "input_surfaces": [
+        "WebSocket handshake request",
+        "Origin header",
+        "session cookies",
+        "READY or history-retrieval message",
+        "cross-site page initiating WebSocket"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "Burp WebSockets history export",
+        "page_capture JSON network/routes"
+      ],
+      "method_tags": [
+        "websocket",
+        "cross-site-websocket-hijacking",
+        "csrf-on-websocket-handshake",
+        "missing-origin-validation",
+        "cookie-authenticated-websocket",
+        "chat-history-exfiltration"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking/lab",
+      "path": "/web-security/websockets/cross-site-websocket-hijacking/lab",
+      "payload_shapes": [
+        "Check whether a cross-site page can open the cookie-authenticated WebSocket and send the message that retrieves prior chat data.",
+        "Validate with an owned/lab callback endpoint before any victim delivery."
+      ],
+      "primary_method": "cross-site-websocket-hijacking-missing-csrf-handshake",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Cross-site WebSocket hijacking",
+      "url": "https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking/lab",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized in-scope applications.",
+        "Capture the WebSocket handshake request and the message stream before modifying anything.",
+        "Record the original message, modified message, server response, connection state, and visible impact.",
+        "Confirm the impact occurs server-side or in another authorized browser context, not only in your local UI.",
+        "Confirm the handshake has no CSRF token or effective Origin/SameSite protection.",
+        "Confirm cookies are automatically included on the cross-site WebSocket connection.",
+        "Confirm a cross-site WebSocket can retrieve sensitive user-specific history in the lab."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A WebSocket endpoint alone is not a vulnerability; require a state-changing or cross-user impact.",
+        "Do not report client-side encoding differences unless server-side processing can be bypassed.",
+        "Distinguish connection errors, bans, and reconnect failures from exploitable authorization issues.",
+        "For cross-site WebSocket hijacking, confirm cookies are sent and the handshake lacks meaningful CSRF/origin protection."
+      ],
+      "id": "f745f6c86fd28635cf5bdc4071bcbbd639d2ce9755d8ab435c059fb2c96e90f4",
+      "input_surfaces": [
+        "WebSocket handshake request",
+        "X-Forwarded-For header",
+        "connection reconnect flow",
+        "WebSocket message body",
+        "server-side XSS filter"
+      ],
+      "jshunter_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "Burp WebSockets history export",
+        "page_capture JSON network/routes"
+      ],
+      "method_tags": [
+        "websocket",
+        "websocket-handshake-manipulation",
+        "x-forwarded-for-bypass",
+        "ip-ban-bypass",
+        "xss-filter-bypass",
+        "websocket-reconnect-control"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/websockets/lab-manipulating-handshake-to-exploit-vulnerabilities",
+      "path": "/web-security/websockets/lab-manipulating-handshake-to-exploit-vulnerabilities",
+      "payload_shapes": [
+        "After a blocked WebSocket message terminates the connection, add a spoofed client-IP header to the reconnect handshake in the lab.",
+        "Use a case or syntax variation of the HTML event-handler payload to test whether the server-side filter is brittle."
+      ],
+      "primary_method": "websocket-handshake-header-spoofing-filter-bypass",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Manipulating the WebSocket handshake to exploit vulnerabilities",
+      "url": "https://portswigger.net/web-security/websockets/lab-manipulating-handshake-to-exploit-vulnerabilities",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized in-scope applications.",
+        "Capture the WebSocket handshake request and the message stream before modifying anything.",
+        "Record the original message, modified message, server response, connection state, and visible impact.",
+        "Confirm the impact occurs server-side or in another authorized browser context, not only in your local UI.",
+        "Confirm the initial payload is blocked and the connection/IP is restricted.",
+        "Confirm the modified handshake restores the connection.",
+        "Confirm the modified message bypasses the filter and produces visible impact in the lab."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "chat-history-exfiltration": 1,
+    "chat-message-xss": 1,
+    "client-side-encoding-bypass": 1,
+    "cookie-authenticated-websocket": 1,
+    "cross-site-websocket-hijacking": 1,
+    "csrf-on-websocket-handshake": 1,
+    "ip-ban-bypass": 1,
+    "missing-origin-validation": 1,
+    "stored-or-reflected-websocket-xss": 1,
+    "support-agent-impact": 1,
+    "websocket": 3,
+    "websocket-handshake-manipulation": 1,
+    "websocket-message-tampering": 1,
+    "websocket-reconnect-control": 1,
+    "x-forwarded-for-bypass": 1,
+    "xss-filter-bypass": 1
+  },
+  "solutions_read": 3,
+  "source": "https://portswigger.net/web-security/websockets"
+}
