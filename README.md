@@ -1,4 +1,4 @@
-# JSHunter v2.3
+# BountyForge v2.3
 
 **Automated Bug Bounty Recon-to-Exploit Pipeline**
 
@@ -50,8 +50,8 @@
 
 ```bash
 cd ~/bugbounty-tools/
-git clone <repo-url> jshunter-v2
-cd jshunter-v2
+git clone <repo-url> bountyforge-v2
+cd bountyforge-v2
 
 # Install core dependencies
 pip3 install -r requirements.txt
@@ -64,15 +64,15 @@ pip3 install -U jsbeautifier
 pip3 install rich
 
 # Run directly
-python3 jshunter.py -t example.com --help
+python3 bountyforge.py -t example.com --help
 ```
 
 ### Full Install (as package)
 
 ```bash
-cd jshunter-v2
+cd bountyforge-v2
 pip3 install -e ".[full]"   # Install with all optional deps
-jshunter -t example.com     # Now available as command
+bountyforge -t example.com     # Now available as command
 ```
 
 ---
@@ -83,13 +83,13 @@ jshunter -t example.com     # Now available as command
 
 ```bash
 # Run the complete pipeline — subdomains to nuclei
-python3 jshunter.py -t example.com
+python3 bountyforge.py -t example.com
 
 # Full pipeline with verbose output
-python3 jshunter.py -t example.com --verbose
+python3 bountyforge.py -t example.com --verbose
 
 # Full pipeline with port scanning + nmap
-python3 jshunter.py -t example.com --nmap-cli 'nmap -sV -sC'
+python3 bountyforge.py -t example.com --nmap-cli 'nmap -sV -sC'
 ```
 
 ### Multiple Domains
@@ -99,72 +99,72 @@ python3 jshunter.py -t example.com --nmap-cli 'nmap -sV -sC'
 echo -e "example.com\nexample.org" > domains.txt
 
 # Run pipeline on all domains
-python3 jshunter.py -t example.com -dL domains.txt
+python3 bountyforge.py -t example.com -dL domains.txt
 ```
 
 ### Skip Phases
 
 ```bash
 # Skip port scanning and directory brute-forcing (faster)
-python3 jshunter.py -t example.com --skip-portscan --skip-dirsearch
+python3 bountyforge.py -t example.com --skip-portscan --skip-dirsearch
 
 # Skip nuclei scanning
-python3 jshunter.py -t example.com --skip-nuclei
+python3 bountyforge.py -t example.com --skip-nuclei
 
 # Skip crt.sh (if it's slow/down)
-python3 jshunter.py -t example.com --skip-crtsh
+python3 bountyforge.py -t example.com --skip-crtsh
 ```
 
 ### Resume From Existing Data
 
 ```bash
 # Already have subdomains? Skip Phase 1
-python3 jshunter.py -t example.com --subdomains-file subdomains.txt
+python3 bountyforge.py -t example.com --subdomains-file subdomains.txt
 
 # Already have URLs? Skip to Phase 5+6
-python3 jshunter.py -t example.com --url-file all_urls.txt
+python3 bountyforge.py -t example.com --url-file all_urls.txt
 
 # Already have JS URLs? Skip straight to Phase 6
-python3 jshunter.py -t example.com --js-file jsfiles.txt -T 40 --verbose
+python3 bountyforge.py -t example.com --js-file jsfiles.txt -T 40 --verbose
 ```
 
 ### Nuclei with Custom Templates
 
 ```bash
 # Use custom nuclei templates
-python3 jshunter.py -t example.com --nuclei-templates ~/nuclei-templates/
+python3 bountyforge.py -t example.com --nuclei-templates ~/nuclei-templates/
 
 # Multiple template paths
-python3 jshunter.py -t example.com --nuclei-templates ~/custom-templates/,~/more-templates/
+python3 bountyforge.py -t example.com --nuclei-templates ~/custom-templates/,~/more-templates/
 
 # Control nuclei threads and rate
-python3 jshunter.py -t example.com --nuclei-threads 100 --nuclei-rate 300
+python3 bountyforge.py -t example.com --nuclei-threads 100 --nuclei-rate 300
 
 # Exclude info severity
-python3 jshunter.py -t example.com --nuclei-exclude-severity info
+python3 bountyforge.py -t example.com --nuclei-exclude-severity info
 ```
 
 ### Stealth Mode
 
 ```bash
 # Stealth mode with proxy rotation
-python3 jshunter.py -t example.com --stealth --proxy-file proxies.txt --rate-limit 5
+python3 bountyforge.py -t example.com --stealth --proxy-file proxies.txt --rate-limit 5
 ```
 
 ### JS Analysis Only (Advanced)
 
 ```bash
 # Deep JS analysis with deobfuscation + CORS checking
-python3 jshunter.py -t example.com --js-file js.txt --deobfuscate --check-cors --verbose
+python3 bountyforge.py -t example.com --js-file js.txt --deobfuscate --check-cors --verbose
 
 # Custom dirsearch wordlist
-python3 jshunter.py -t example.com -w /path/to/wordlist.txt --dirsearch-threads 150
+python3 bountyforge.py -t example.com -w /path/to/wordlist.txt --dirsearch-threads 150
 ```
 
 ### Full Arsenal
 
 ```bash
-python3 jshunter.py -t example.com \
+python3 bountyforge.py -t example.com \
     --deobfuscate \
     --check-cors \
     --stealth \
@@ -180,7 +180,7 @@ python3 jshunter.py -t example.com \
 ### Check Available Tools
 
 ```bash
-python3 jshunter.py -t _ --check-tools
+python3 bountyforge.py -t _ --check-tools
 ```
 
 ---
@@ -198,8 +198,8 @@ After a scan, you'll find these in the output directory:
 | `params_<target>.txt` | All gathered URLs/params |
 | `filterparam_<target>.txt` | Filtered/deduped URLs (uro) |
 | `jsfiles_<target>.txt` | Extracted JS file URLs |
-| `jshunter_<target>_<ts>.json` | Full JSON report with all JS findings |
-| `jshunter_<target>_<ts>.html` | Interactive HTML report |
+| `bountyforge_<target>_<ts>.json` | Full JSON report with all JS findings |
+| `bountyforge_<target>_<ts>.html` | Interactive HTML report |
 | `endpoints_<target>_<ts>.txt` | All discovered endpoints |
 | `secrets_<target>_<ts>.txt` | All secrets with severity |
 | `dom_xss_<target>_<ts>.txt` | DOM XSS flow details |
@@ -270,7 +270,7 @@ Misc:
 
 ## 🔗 External Tools Integration
 
-JSHunter integrates with these bug bounty tools (install what you need):
+BountyForge integrates with these bug bounty tools (install what you need):
 
 | Tool | Purpose | Install |
 |------|---------|---------| 
@@ -310,7 +310,7 @@ The author is not responsible for any misuse of this tool.
 ## 📄 License
 
 MIT License — Use freely for bug bounty and security research.
-# JSHunter v2.3
+# BountyForge v2.3
 
 Authorized bug bounty recon and JavaScript analysis toolkit.
 
@@ -322,7 +322,7 @@ Authorized bug bounty recon and JavaScript analysis toolkit.
 - Local HackTricks methodology indexing with search/topic commands.
 - Optional `--insecure` mode for broken lab targets.
 - Optional `--deobfuscate`, `--check-cors`, `--stealth`, `--proxy-file`, and `--rate-limit`.
-- Original guided interactive recon still works with `python3 jshunter.py`.
+- Original guided interactive recon still works with `python3 bountyforge.py`.
 
 ## Safe Usage
 
@@ -333,48 +333,48 @@ Only scan systems where you have explicit authorization. This tool is intended f
 Analyze known JavaScript URLs:
 
 ```bash
-python3 jshunter.py -t example.com --js-file js_urls.txt -o results/example --deobfuscate --check-cors --verbose
+python3 bountyforge.py -t example.com --js-file js_urls.txt -o results/example --deobfuscate --check-cors --verbose
 ```
 
 Extract exposed source maps and analyze the recovered source files:
 
 ```bash
-python3 jshunter.py -t example.com --js-file js_urls.txt -o results/example --extract-sourcemaps --use-hacktricks --verbose
+python3 bountyforge.py -t example.com --js-file js_urls.txt -o results/example --extract-sourcemaps --use-hacktricks --verbose
 ```
 
 Extract `.js` URLs from a larger URL list and analyze them:
 
 ```bash
-python3 jshunter.py -t example.com --url-file all_urls.txt -o results/example -T 40 --limit 1000
+python3 bountyforge.py -t example.com --url-file all_urls.txt -o results/example -T 40 --limit 1000
 ```
 
 Use stealth pacing for authorized rate-sensitive targets:
 
 ```bash
-python3 jshunter.py -t example.com --js-file js_urls.txt --stealth --rate-limit 5 --delay-min 0.2 --delay-max 1.0
+python3 bountyforge.py -t example.com --js-file js_urls.txt --stealth --rate-limit 5 --delay-min 0.2 --delay-max 1.0
 ```
 
 Check external tool availability:
 
 ```bash
-python3 jshunter.py --check-tools
+python3 bountyforge.py --check-tools
 ```
 
 Reports are redacted by default. To save raw secret values for a private local case folder only:
 
 ```bash
-python3 jshunter.py -t example.com --js-file js_urls.txt --no-redact-secrets
+python3 bountyforge.py -t example.com --js-file js_urls.txt --no-redact-secrets
 ```
 
 ## HackTricks Methodology
 
-JSHunter builds a local, searchable HackTricks knowledge base from every Markdown page and supported image in your clone. Full Markdown text, headings, code/payload cues, methodology steps, prerequisites, chains, links, image metadata, and available OCR text are indexed. Search ranks the best 30 pages, prints the first 12, and saves the ranked results to `hacktricks_search_results.txt`.
+BountyForge builds a local, searchable HackTricks knowledge base from every Markdown page and supported image in your clone. Full Markdown text, headings, code/payload cues, methodology steps, prerequisites, chains, links, image metadata, and available OCR text are indexed. Search ranks the best 30 pages, prints the first 12, and saves the ranked results to `hacktricks_search_results.txt`.
 
 Build or refresh the complete index:
 
 ```bash
-python3 jshunter.py --kb-build --hacktricks-path ~/hacktricks/src
-python3 jshunter.py stats
+python3 bountyforge.py --kb-build --hacktricks-path ~/hacktricks/src
+python3 bountyforge.py stats
 ```
 
 Unchanged pages and images are reused on later builds. `--use-hacktricks` automatically rebuilds when the index is over seven days old, its schema changes, or the local HackTricks source is newer.
@@ -382,22 +382,22 @@ Unchanged pages and images are reused on later builds. `--use-hacktricks` automa
 Open the interactive intelligence menu:
 
 ```bash
-python3 jshunter.py menu
+python3 bountyforge.py menu
 ```
 
 Search the full knowledge base:
 
 ```bash
-python3 jshunter.py search "DOM XSS postMessage"
-python3 jshunter.py search "CVE-2025-64755"
-python3 jshunter.py bypass XSS
-python3 jshunter.py topics OAuth
+python3 bountyforge.py search "DOM XSS postMessage"
+python3 bountyforge.py search "CVE-2025-64755"
+python3 bountyforge.py bypass XSS
+python3 bountyforge.py topics OAuth
 ```
 
-Generate a plan from an existing JSHunter JSON report:
+Generate a plan from an existing BountyForge JSON report:
 
 ```bash
-python3 jshunter.py plan results/example/jshunter_example_YYYYMMDD_HHMMSS.json
+python3 bountyforge.py plan results/example/bountyforge_example_YYYYMMDD_HHMMSS.json
 ```
 
 HackTricks recommendations are testing references, not proof of a vulnerability. Validate scope, prerequisites, behavior, and impact before reporting a finding.
@@ -407,52 +407,52 @@ The lightweight methodology commands remain available and read the local clone d
 List coverage:
 
 ```bash
-python3 jshunter.py --methodology-list --hacktricks-path ~/hacktricks/src
+python3 bountyforge.py --methodology-list --hacktricks-path ~/hacktricks/src
 ```
 
 Search local HackTricks:
 
 ```bash
-python3 jshunter.py --methodology-search ssrf
-python3 jshunter.py --methodology-search "request smuggling"
+python3 bountyforge.py --methodology-search ssrf
+python3 bountyforge.py --methodology-search "request smuggling"
 ```
 
 Print an authorized testing playbook:
 
 ```bash
-python3 jshunter.py --methodology-topic idor
-python3 jshunter.py --methodology-topic graphql
+python3 bountyforge.py --methodology-topic idor
+python3 bountyforge.py --methodology-topic graphql
 ```
 
-After JS analysis, JSHunter writes `methodology_recommendations_<target>.md` with next checks mapped to findings and local HackTricks pages.
+After JS analysis, BountyForge writes `methodology_recommendations_<target>.md` with next checks mapped to findings and local HackTricks pages.
 
 ## PortSwigger Academy Intelligence
 
-JSHunter includes a local PortSwigger Web Security Academy intelligence layer. It stores structured, derived methodology patterns for all indexed labs, not copied walkthrough prose. The patterns map real scan artifacts to testing ideas, validation steps, false-positive checks, and the official lab reference.
+BountyForge includes a local PortSwigger Web Security Academy intelligence layer. It stores structured, derived methodology patterns for all indexed labs, not copied walkthrough prose. The patterns map real scan artifacts to testing ideas, validation steps, false-positive checks, and the official lab reference.
 
 Check coverage:
 
 ```bash
-python3 jshunter.py portswigger-stats
+python3 bountyforge.py portswigger-stats
 ```
 
 Search lab-derived patterns:
 
 ```bash
-python3 jshunter.py portswigger-patterns "jwt kid path traversal"
-python3 jshunter.py portswigger-patterns "graphql csrf form urlencoded mutation"
-python3 jshunter.py portswigger-patterns "web cache deception path delimiter"
-python3 jshunter.py portswigger-patterns "api mass assignment hidden json field"
+python3 bountyforge.py portswigger-patterns "jwt kid path traversal"
+python3 bountyforge.py portswigger-patterns "graphql csrf form urlencoded mutation"
+python3 bountyforge.py portswigger-patterns "web cache deception path delimiter"
+python3 bountyforge.py portswigger-patterns "api mass assignment hidden json field"
 ```
 
 Recommend PortSwigger checks from an existing target folder:
 
 ```bash
-python3 jshunter.py portswigger-recommend ./results/example
-python3 jshunter.py portswigger-recommend ./burp_results
+python3 bountyforge.py portswigger-recommend ./results/example
+python3 bountyforge.py portswigger-recommend ./burp_results
 ```
 
-The index covers every PortSwigger lab currently bundled with JSHunter:
+The index covers every PortSwigger lab currently bundled with BountyForge:
 
 ```text
 31 categories
@@ -464,36 +464,36 @@ Use these recommendations as guided methodology, not proof. A reportable finding
 
 ## Hypothesis Engine
 
-The hypothesis engine reads JSHunter output, Burp captures, JS analysis, HackTricks context, CVE context, and PortSwigger patterns to produce a prioritized manual-validation queue.
+The hypothesis engine reads BountyForge output, Burp captures, JS analysis, HackTricks context, CVE context, and PortSwigger patterns to produce a prioritized manual-validation queue.
 
 ```bash
-python3 jshunter.py hypotheses ./results/example
-python3 jshunter.py hypotheses ./burp_results
+python3 bountyforge.py hypotheses ./results/example
+python3 bountyforge.py hypotheses ./burp_results
 ```
 
 Outputs are written into the input folder:
 
 ```text
-jshunter_hypotheses_<timestamp>.json
-jshunter_hypotheses_<timestamp>.md
+bountyforge_hypotheses_<timestamp>.json
+bountyforge_hypotheses_<timestamp>.md
 ```
 
 Open the Markdown report first. It explains the evidence basis, suggested checks, and why each item is still a hypothesis until validated.
 
 ## Burp Intelligence
 
-JSHunter can import Burp HTTP history XML or sync live Burp MCP history into clean local files that the hypothesis engine can read.
+BountyForge can import Burp HTTP history XML or sync live Burp MCP history into clean local files that the hypothesis engine can read.
 
 Import exported Burp XML:
 
 ```bash
-python3 jshunter.py burp-import burp-history.xml -o ./burp_results --burp-include-responses
+python3 bountyforge.py burp-import burp-history.xml -o ./burp_results --burp-include-responses
 ```
 
 Sync live Burp MCP history:
 
 ```bash
-python3 jshunter.py burp-mcp-sync \
+python3 bountyforge.py burp-mcp-sync \
   --sse-url http://127.0.0.1:9876 \
   --mcp-max-items 500 \
   --burp-include-responses \
@@ -503,7 +503,7 @@ python3 jshunter.py burp-mcp-sync \
 Optional target filter:
 
 ```bash
-python3 jshunter.py burp-mcp-sync \
+python3 bountyforge.py burp-mcp-sync \
   --sse-url http://127.0.0.1:9876 \
   --burp-target example.com \
   --mcp-max-items 500 \
@@ -530,28 +530,28 @@ If MCP output is truncated by the proxy, use Burp/Logger++ XML/JSON export and i
 
 ## CVE Intelligence
 
-JSHunter can index local CVE sources and match technology/version evidence against known CVE records.
+BountyForge can index local CVE sources and match technology/version evidence against known CVE records.
 
 ```bash
-python3 jshunter.py cve-build --cvelist-path ~/cvelistV5 --local-cves-path ~/CVEs
-python3 jshunter.py cve-stats
-python3 jshunter.py cve-search "jquery 3.4.1 xss"
+python3 bountyforge.py cve-build --cvelist-path ~/cvelistV5 --local-cves-path ~/CVEs
+python3 bountyforge.py cve-stats
+python3 bountyforge.py cve-search "jquery 3.4.1 xss"
 ```
 
 CVE matches are leads. Confirm the exact library, version, reachable code path, vulnerable configuration, and impact before reporting.
 
 ## JS Resume, Cache, and Beautify
 
-The JS analysis stage is resumable. JSHunter writes live checkpoints and a fetch cache so interrupted runs can continue without re-analyzing everything.
+The JS analysis stage is resumable. BountyForge writes live checkpoints and a fetch cache so interrupted runs can continue without re-analyzing everything.
 
 Important paths:
 
 ```text
 <target>/js_analysis/fetched_js/
-<target>/js_analysis/checkpoint_jshunter_<target>.json
+<target>/js_analysis/checkpoint_bountyforge_<target>.json
 <target>/js_analysis/checkpoint_*
-<target>/js_analysis/jshunter_<target>_<timestamp>.json
-<target>/js_analysis/jshunter_<target>_<timestamp>.html
+<target>/js_analysis/bountyforge_<target>_<timestamp>.json
+<target>/js_analysis/bountyforge_<target>_<timestamp>.html
 ```
 
 Guided mode shows these paths before analysis starts. If a checkpoint exists, choose resume to skip already analyzed JS URLs.
@@ -574,7 +574,7 @@ For very large targets, analyze in batches rather than forcing all files through
 Run the guided recon pipeline:
 
 ```bash
-python3 jshunter.py
+python3 bountyforge.py
 ```
 
 The guided mode still integrates tools such as `subfinder`, `httpx`, `gau`, `waybackurls`, `naabu`, `uro`, and `nuclei` when installed.
@@ -582,7 +582,7 @@ The guided mode still integrates tools such as `subfinder`, `httpx`, `gau`, `way
 ### URL collection checkpoints
 
 - GAU asks for its native worker-thread count.
-- `waybackurls` has no native threads flag, so JSHunter asks for the number of parallel domain workers.
+- `waybackurls` has no native threads flag, so BountyForge asks for the number of parallel domain workers.
 - Every unique URL is flushed immediately to `gau_urls.txt` or `wayback_urls.txt` while the command runs.
 - Press `Ctrl+C` to interrupt a stage. URLs already received remain saved; rerunning that stage resumes from the checkpoint and ignores duplicates.
 - Pressing the Escape key alone does not stop a terminal process; use `Ctrl+C`.

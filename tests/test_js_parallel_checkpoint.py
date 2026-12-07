@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from jshunter.analyzer import JSAnalyzer
-from jshunter.cli import (
+from bountyforge.analyzer import JSAnalyzer
+from bountyforge.cli import (
     _analyze_js_parallel_checkpoint,
     _extract_content_type_js_urls,
     _extract_hidden_params_from_js,
@@ -105,8 +105,8 @@ class JSParallelCheckpointTests(unittest.TestCase):
         urls = _generate_hidden_param_urls(params, bases, max_params=2, max_urls=10)
 
         self.assertEqual(urls, [
-            "https://example.test/search?q=old&redirectUrl=jshunter_hidden_param_probe",
-            "https://example.test/search?q=old&siteKey=jshunter_hidden_param_probe",
+            "https://example.test/search?q=old&redirectUrl=bountyforge_hidden_param_probe",
+            "https://example.test/search?q=old&siteKey=bountyforge_hidden_param_probe",
         ])
 
     def test_generate_hidden_param_post_templates_include_form_and_json(self):
@@ -120,8 +120,8 @@ class JSParallelCheckpointTests(unittest.TestCase):
         bodies = {item["body"] for item in templates}
         self.assertEqual(content_types, {"application/x-www-form-urlencoded", "application/json"})
         self.assertEqual({item["method"] for item in templates}, {"POST"})
-        self.assertIn("siteKey=jshunter_hidden_param_probe", bodies)
-        self.assertIn('{"siteKey":"jshunter_hidden_param_probe"}', bodies)
+        self.assertIn("siteKey=bountyforge_hidden_param_probe", bodies)
+        self.assertIn('{"siteKey":"bountyforge_hidden_param_probe"}', bodies)
 
     def test_generate_hidden_param_templates_can_include_http_query_method(self):
         params = [{"param": "siteKey"}]
@@ -213,7 +213,7 @@ class JSParallelCheckpointTests(unittest.TestCase):
             )
 
             self.assertEqual(len(results), 2)
-            checkpoint_json = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            checkpoint_json = Path(tmp) / "checkpoint_bountyforge_example.test.json"
             checkpoint_secrets = Path(tmp) / "checkpoint_secrets_example.test.txt"
             checkpoint_endpoints = Path(tmp) / "checkpoint_endpoints_example.test.txt"
             checkpoint_dom_xss = Path(tmp) / "checkpoint_dom_xss_example.test.txt"
@@ -244,7 +244,7 @@ class JSParallelCheckpointTests(unittest.TestCase):
                 redact_secrets=False,
             )
 
-            checkpoint_json = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            checkpoint_json = Path(tmp) / "checkpoint_bountyforge_example.test.json"
             checkpoint_secrets = Path(tmp) / "checkpoint_secrets_example.test.txt"
             secret_value = "abcdefghijklmnopqrstuvwxyz1234567890"
             self.assertIn('"redacted": false', checkpoint_json.read_text())
@@ -281,7 +281,7 @@ class JSParallelCheckpointTests(unittest.TestCase):
             self.assertIn("https://example.test/already.js", urls)
             self.assertIn("https://example.test/new.js", urls)
             self.assertEqual(urls.count("https://example.test/already.js"), 1)
-            checkpoint = Path(tmp) / "checkpoint_jshunter_example.test.json"
+            checkpoint = Path(tmp) / "checkpoint_bountyforge_example.test.json"
             self.assertIn('"done": 2', checkpoint.read_text())
 
     def test_js_fetch_cache_round_trip(self):
@@ -318,11 +318,11 @@ class JSParallelCheckpointTests(unittest.TestCase):
             js_file.write_text("\n".join(f"https://example.test/{i}.js" for i in range(100)) + "\n")
             live_urls = [f"https://example.test/live-{i}.js" for i in range(20)]
 
-            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True]), \
-                 patch("jshunter.cli._ask_int", side_effect=[5, 1, 1]), \
-                 patch("jshunter.cli._ask", return_value="example.test"), \
-                 patch("jshunter.cli._run_pipe", return_value=live_urls), \
-                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+            with patch("bountyforge.cli._ask_yn", side_effect=[True, True, True]), \
+                 patch("bountyforge.cli._ask_int", side_effect=[5, 1, 1]), \
+                 patch("bountyforge.cli._ask", return_value="example.test"), \
+                 patch("bountyforge.cli._run_pipe", return_value=live_urls), \
+                 patch("bountyforge.cli.JSFetcher", FakeFetcher):
                 step_js_analysis({
                     "output_dir": str(output_dir),
                     "project_name": "example.test",
@@ -358,10 +358,10 @@ class JSParallelCheckpointTests(unittest.TestCase):
             ]
             (output_dir / "js_files_clean.txt").write_text("\n".join(clean_urls) + "\n")
 
-            with patch("jshunter.cli._ask_yn", side_effect=[True, True, False]), \
-                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1]), \
-                 patch("jshunter.cli._ask", return_value="example.test"), \
-                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+            with patch("bountyforge.cli._ask_yn", side_effect=[True, True, False]), \
+                 patch("bountyforge.cli._ask_int", side_effect=[0, 1, 1]), \
+                 patch("bountyforge.cli._ask", return_value="example.test"), \
+                 patch("bountyforge.cli.JSFetcher", FakeFetcher):
                 step_js_analysis({
                     "output_dir": str(output_dir),
                     "project_name": "example.test",
@@ -393,11 +393,11 @@ class JSParallelCheckpointTests(unittest.TestCase):
                 "https://example.test/page [200] [text/html]",
             ]
 
-            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True, False]), \
-                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 0, 1, 1]), \
-                 patch("jshunter.cli._ask", return_value="example.test"), \
-                 patch("jshunter.cli._run_pipe", return_value=httpx_lines), \
-                 patch("jshunter.cli.JSFetcher", FakeFetcher):
+            with patch("bountyforge.cli._ask_yn", side_effect=[True, True, True, False]), \
+                 patch("bountyforge.cli._ask_int", side_effect=[0, 1, 0, 1, 1]), \
+                 patch("bountyforge.cli._ask", return_value="example.test"), \
+                 patch("bountyforge.cli._run_pipe", return_value=httpx_lines), \
+                 patch("bountyforge.cli.JSFetcher", FakeFetcher):
                 step_js_analysis({
                     "output_dir": str(output_dir),
                     "project_name": "example.test",
@@ -447,14 +447,14 @@ class JSParallelCheckpointTests(unittest.TestCase):
             output_dir = Path(tmp)
             (output_dir / "js_files.txt").write_text("https://example.test/app.js\n")
 
-            with patch("jshunter.cli._ask_yn", side_effect=[True, True, True, True, False, False, False, False]), \
-                 patch("jshunter.cli._ask_int", side_effect=[0, 1, 1, 1, 10]), \
-                 patch("jshunter.cli._ask", return_value="example.test"), \
-                 patch("jshunter.cli._run_pipe", return_value=["https://example.test/app.js"]), \
-                 patch("jshunter.cli.JSFetcher", FakeFetcher), \
-                 patch("jshunter.cli.JSAnalyzer", CaptureAnalyzer), \
-                 patch("jshunter.cli.print_results"), \
-                 patch("jshunter.cli.save_report", return_value=(str(output_dir / "report.json"), str(output_dir / "report.html"))):
+            with patch("bountyforge.cli._ask_yn", side_effect=[True, True, True, True, False, False, False, False]), \
+                 patch("bountyforge.cli._ask_int", side_effect=[0, 1, 1, 1, 10]), \
+                 patch("bountyforge.cli._ask", return_value="example.test"), \
+                 patch("bountyforge.cli._run_pipe", return_value=["https://example.test/app.js"]), \
+                 patch("bountyforge.cli.JSFetcher", FakeFetcher), \
+                 patch("bountyforge.cli.JSAnalyzer", CaptureAnalyzer), \
+                 patch("bountyforge.cli.print_results"), \
+                 patch("bountyforge.cli.save_report", return_value=(str(output_dir / "report.json"), str(output_dir / "report.html"))):
                 step_js_analysis({
                     "output_dir": str(output_dir),
                     "project_name": "example.test",

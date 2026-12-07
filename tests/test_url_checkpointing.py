@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from jshunter import cli
+from bountyforge import cli
 
 
 class StreamingCheckpointTests(unittest.TestCase):

@@ -1,0 +1,150 @@
+{
+  "source": "https://portswigger.net/web-security/cors",
+  "generated_at": "2026-07-06T09:09:03.314113Z",
+  "content_policy_note": "Derived CORS methodology summaries only. Full PortSwigger solution text is not copied.",
+  "category": "Cross-origin resource sharing (CORS)",
+  "category_id": "cross-origin-resource-sharing-cors",
+  "lab_count": 3,
+  "solutions_read": 3,
+  "methodology_groups": {
+    "access-control-allow-credentials": 3,
+    "authenticated-ajax": 1,
+    "cors": 3,
+    "cross-origin-read": 3,
+    "insecure-http-origin": 1,
+    "null-origin-trusted": 1,
+    "origin-reflection": 1,
+    "protocol-downgrade-trust": 1,
+    "sandboxed-iframe-origin": 1,
+    "sensitive-json-endpoint": 2,
+    "subdomain-origin-reflection": 1,
+    "trusted-subdomain": 1,
+    "xss-to-cors-chain": 1
+  },
+  "labs": [
+    {
+      "title": "CORS vulnerability with basic origin reflection",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/cors/lab-basic-origin-reflection-attack",
+      "primary_method": "origin-reflection-with-credentials",
+      "method_tags": [
+        "cors",
+        "origin-reflection",
+        "access-control-allow-credentials",
+        "sensitive-json-endpoint",
+        "authenticated-ajax",
+        "cross-origin-read"
+      ],
+      "input_surfaces": [
+        "Origin request header",
+        "authenticated API endpoint such as /accountDetails",
+        "Access-Control-Allow-Origin response header",
+        "Access-Control-Allow-Credentials response header"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt"
+      ],
+      "validation_checks": [
+        "Replay the sensitive request with a controlled Origin header and confirm whether the exact origin is reflected.",
+        "Confirm Access-Control-Allow-Credentials is true and browser credentials are required for the sensitive data.",
+        "Prove readable impact only with owned test accounts or training labs."
+      ],
+      "false_positive_checks": [
+        "Do not report ACAO reflection alone if credentials are not allowed and no sensitive readable response exists.",
+        "Confirm the browser allows the read, not just that headers look suspicious in curl."
+      ],
+      "id": "c592d3e50c3cdb0f610b6461379a0f19a0888904740b20d71258b485086fb723",
+      "path": "/web-security/cors/lab-basic-origin-reflection-attack",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "official_solution_url": "https://portswigger.net/web-security/cors/lab-basic-origin-reflection-attack"
+    },
+    {
+      "title": "CORS vulnerability with trusted null origin",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/cors/lab-null-origin-whitelisted-attack",
+      "primary_method": "trusted-null-origin-with-credentials",
+      "method_tags": [
+        "cors",
+        "null-origin-trusted",
+        "sandboxed-iframe-origin",
+        "access-control-allow-credentials",
+        "sensitive-json-endpoint",
+        "cross-origin-read"
+      ],
+      "input_surfaces": [
+        "Origin: null",
+        "sandboxed iframe request context",
+        "authenticated API endpoint",
+        "Access-Control-Allow-Origin: null"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt"
+      ],
+      "validation_checks": [
+        "Replay the sensitive request with Origin: null and confirm it is explicitly allowed.",
+        "Confirm the same response is readable from a sandboxed iframe/null-origin browser context.",
+        "Check whether credentials are accepted and sensitive data is returned."
+      ],
+      "false_positive_checks": [
+        "Origin: null is common in some legitimate flows; require sensitive readable impact.",
+        "Confirm SameSite/cookie behavior still sends the required session in a real browser context."
+      ],
+      "id": "fb9897dce52266069fa8164eec65d8c55806f31349edb4d40b036810b64ad606",
+      "path": "/web-security/cors/lab-null-origin-whitelisted-attack",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "official_solution_url": "https://portswigger.net/web-security/cors/lab-null-origin-whitelisted-attack"
+    },
+    {
+      "title": "CORS vulnerability with trusted insecure protocols",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/cors/lab-breaking-https-attack",
+      "primary_method": "trusted-insecure-subdomain-protocol-chain",
+      "method_tags": [
+        "cors",
+        "trusted-subdomain",
+        "insecure-http-origin",
+        "protocol-downgrade-trust",
+        "subdomain-origin-reflection",
+        "xss-to-cors-chain",
+        "access-control-allow-credentials",
+        "cross-origin-read"
+      ],
+      "input_surfaces": [
+        "Origin header using http subdomain",
+        "stock/check endpoint on HTTP subdomain",
+        "reflected/script injection on trusted subdomain",
+        "authenticated API endpoint"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt",
+        "js_analysis/dom_xss_*.txt"
+      ],
+      "validation_checks": [
+        "Test whether the main site trusts arbitrary subdomains and HTTP origins in ACAO.",
+        "Find an injection point or script execution path on the trusted subdomain.",
+        "Chain only when the injected subdomain script can read the credentialed sensitive endpoint."
+      ],
+      "false_positive_checks": [
+        "Do not treat broad subdomain CORS trust as high impact without a practical script execution source.",
+        "Separate CORS trust weakness from the subdomain XSS/root cause when writing the report."
+      ],
+      "id": "ef9f4e22b51acc0711a84e17afc55aa8d27f943b4e9467c5fdb17278152a14a8",
+      "path": "/web-security/cors/lab-breaking-https-attack",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "official_solution_url": "https://portswigger.net/web-security/cors/lab-breaking-https-attack"
+    }
+  ]
+}

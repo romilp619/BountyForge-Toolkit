@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from jshunter import cli
-from jshunter.hacktricks_kb import (
+from bountyforge import cli
+from bountyforge.hacktricks_kb import (
     KB_SCHEMA,
     _active_topic_profiles,
     _extract_refs,
@@ -90,8 +90,8 @@ class CacheAndFreshnessTests(unittest.TestCase):
             image = Path(tmp) / "diagram.png"
             image.write_bytes(b"not-a-real-image")
             with (
-                patch("jshunter.hacktricks_kb.shutil.which", return_value="/usr/bin/tesseract"),
-                patch("jshunter.hacktricks_kb.subprocess.run", side_effect=subprocess.TimeoutExpired("tesseract", 10)),
+                patch("bountyforge.hacktricks_kb.shutil.which", return_value="/usr/bin/tesseract"),
+                patch("bountyforge.hacktricks_kb.subprocess.run", side_effect=subprocess.TimeoutExpired("tesseract", 10)),
             ):
                 text, status = _ocr_image_text(
                     image,

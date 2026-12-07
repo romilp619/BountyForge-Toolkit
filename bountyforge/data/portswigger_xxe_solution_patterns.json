@@ -1,0 +1,416 @@
+{
+  "source": "https://portswigger.net/web-security/xxe",
+  "generated_at": "2026-07-06T09:14:56.218339Z",
+  "content_policy_note": "Derived XXE methodology summaries only. Full PortSwigger solution text is not copied.",
+  "category": "XML external entity (XXE) injection",
+  "category_id": "xml-external-entity-xxe-injection",
+  "lab_count": 9,
+  "solutions_read": 9,
+  "methodology_groups": {
+    "blind-xxe": 5,
+    "classic-xxe": 2,
+    "collaborator-validation": 3,
+    "dns-callback": 1,
+    "doctype-injection": 1,
+    "entity-redefinition": 1,
+    "error-based-exfiltration": 2,
+    "external-dtd": 2,
+    "external-general-entity": 4,
+    "external-parameter-entity": 1,
+    "file-upload": 1,
+    "file-uri-read": 6,
+    "http-callback": 1,
+    "image-processing-library": 1,
+    "in-band-response-disclosure": 3,
+    "internal-http-fetch": 1,
+    "local-dtd-repurposing": 1,
+    "metadata-endpoint-probing": 1,
+    "oob-exfiltration": 1,
+    "oob-interaction": 2,
+    "parameter-entity": 4,
+    "parse-text-include": 1,
+    "parser-error-disclosure": 2,
+    "partial-xml-control": 1,
+    "regular-entity-blocked-bypass": 1,
+    "rendered-image-disclosure": 1,
+    "ssrf-via-xml-parser": 1,
+    "svg-xml-parser": 1,
+    "xinclude": 1,
+    "xxe": 9
+  },
+  "labs": [
+    {
+      "title": "Exploiting XXE using external entities to retrieve files",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-retrieve-files",
+      "primary_method": "classic-external-entity-file-read",
+      "method_tags": [
+        "xxe",
+        "classic-xxe",
+        "external-general-entity",
+        "doctype-injection",
+        "file-uri-read",
+        "in-band-response-disclosure"
+      ],
+      "input_surfaces": [
+        "XML POST body",
+        "stock/check XML parser",
+        "unexpected value reflected in response"
+      ],
+      "payload_shapes": [
+        "define an external entity in a DOCTYPE and reference it inside a reflected XML field"
+      ],
+      "validation_checks": [
+        "Confirm the endpoint parses XML and accepts a DOCTYPE.",
+        "Use a harmless local-file probe in training or a safe canary file on authorized infrastructure.",
+        "Verify sensitive data appears in the application response, not only in an error log."
+      ],
+      "id": "a9ee68597ac4965510a15cb662955cccb3bd69c3790848954f2c08bf9483df63",
+      "path": "/web-security/xxe/lab-exploiting-xxe-to-retrieve-files",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-retrieve-files"
+    },
+    {
+      "title": "Exploiting XXE to perform SSRF attacks",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-perform-ssrf",
+      "primary_method": "external-entity-ssrf",
+      "method_tags": [
+        "xxe",
+        "classic-xxe",
+        "external-general-entity",
+        "ssrf-via-xml-parser",
+        "internal-http-fetch",
+        "metadata-endpoint-probing",
+        "in-band-response-disclosure"
+      ],
+      "input_surfaces": [
+        "XML POST body",
+        "entity SYSTEM URL",
+        "internal HTTP services reachable by parser"
+      ],
+      "payload_shapes": [
+        "define an external entity that points at an internal HTTP URL and reference it in a returned field"
+      ],
+      "validation_checks": [
+        "Confirm parser-initiated HTTP fetches are possible with a controlled in-scope endpoint first.",
+        "Check whether the response body from the internal URL is reflected back.",
+        "Map only authorized internal paths and stop when impact is proven."
+      ],
+      "id": "fcc003bfd04429d1e71db9597c2d154c8e03323e5bc8ea2da0931c1bec593018",
+      "path": "/web-security/xxe/lab-exploiting-xxe-to-perform-ssrf",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-perform-ssrf"
+    },
+    {
+      "title": "Blind XXE with out-of-band interaction",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction",
+      "primary_method": "blind-oob-general-entity",
+      "method_tags": [
+        "xxe",
+        "blind-xxe",
+        "external-general-entity",
+        "oob-interaction",
+        "dns-callback",
+        "http-callback",
+        "collaborator-validation"
+      ],
+      "input_surfaces": [
+        "XML POST body",
+        "external entity URL",
+        "OOB DNS/HTTP interaction monitor"
+      ],
+      "payload_shapes": [
+        "define an external entity pointing to a controlled callback domain and reference it in XML"
+      ],
+      "validation_checks": [
+        "Use an authorized callback domain such as Burp Collaborator/Interactsh.",
+        "Poll for DNS and HTTP interactions to confirm parser-side resolution/fetch.",
+        "Treat OOB interaction as vulnerability proof, then evaluate data exfiltration separately."
+      ],
+      "id": "e02f1e021d2cb0b7b04c568c417b9a3970649e5d9cc71987f31d4bd9dc2f220d",
+      "path": "/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction"
+    },
+    {
+      "title": "Blind XXE with out-of-band interaction via XML parameter entities",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction-using-parameter-entities",
+      "primary_method": "blind-oob-parameter-entity",
+      "method_tags": [
+        "xxe",
+        "blind-xxe",
+        "parameter-entity",
+        "external-parameter-entity",
+        "oob-interaction",
+        "regular-entity-blocked-bypass",
+        "collaborator-validation"
+      ],
+      "input_surfaces": [
+        "DOCTYPE parameter entity",
+        "external parameter entity URL",
+        "OOB DNS/HTTP monitor"
+      ],
+      "payload_shapes": [
+        "define and expand an external parameter entity when normal entity references are blocked"
+      ],
+      "validation_checks": [
+        "If normal entity references are stripped or blocked, test parameter entities in the DTD.",
+        "Confirm the XML parser expands the parameter entity by observing the callback.",
+        "Record whether the issue is blind-only or can be extended to exfiltration/error disclosure."
+      ],
+      "id": "4c33cee64e7e69166330ce8c8babb9b379e52b7fc90ac91ffad8ccef0f275c23",
+      "path": "/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction-using-parameter-entities",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-interaction-using-parameter-entities"
+    },
+    {
+      "title": "Exploiting blind XXE to exfiltrate data using a malicious external DTD",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-exfiltration",
+      "primary_method": "external-dtd-oob-exfiltration",
+      "method_tags": [
+        "xxe",
+        "blind-xxe",
+        "external-dtd",
+        "parameter-entity",
+        "oob-exfiltration",
+        "file-uri-read",
+        "collaborator-validation"
+      ],
+      "input_surfaces": [
+        "externally hosted DTD",
+        "parameter entity importing DTD URL",
+        "OOB callback containing file data"
+      ],
+      "payload_shapes": [
+        "import a controlled DTD that reads a file into an entity and sends it to a callback URL"
+      ],
+      "validation_checks": [
+        "Confirm the parser can import a controlled external DTD before attempting data exfiltration.",
+        "Use a non-sensitive proof file or training lab target when demonstrating exfiltration.",
+        "Capture callback evidence and the exact XML request that imported the DTD."
+      ],
+      "id": "854cadc5349dfa51194538c2a7eb91fb3ad2a10dfeec2f1692856876e2266bce",
+      "path": "/web-security/xxe/blind/lab-xxe-with-out-of-band-exfiltration",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt",
+        "burp_interesting_responses.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-out-of-band-exfiltration"
+    },
+    {
+      "title": "Exploiting blind XXE to retrieve data via error messages",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-data-retrieval-via-error-messages",
+      "primary_method": "external-dtd-error-based-exfiltration",
+      "method_tags": [
+        "xxe",
+        "blind-xxe",
+        "external-dtd",
+        "parameter-entity",
+        "error-based-exfiltration",
+        "file-uri-read",
+        "parser-error-disclosure"
+      ],
+      "input_surfaces": [
+        "externally hosted DTD",
+        "XML parser error message",
+        "file path/entity expansion"
+      ],
+      "payload_shapes": [
+        "import a controlled DTD that places file data into an invalid URI/path to force an error leak"
+      ],
+      "validation_checks": [
+        "Check whether XML parser errors are returned to the client.",
+        "Use a controlled external DTD to induce an error only after confirming import behavior.",
+        "Differentiate parser error disclosure from normal application validation errors."
+      ],
+      "id": "87b8297297b707026021f103f9e0304fcf4de10cc76c86dd77013e8bdc6aa2eb",
+      "path": "/web-security/xxe/blind/lab-xxe-with-data-retrieval-via-error-messages",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-with-data-retrieval-via-error-messages"
+    },
+    {
+      "title": "Exploiting XInclude to retrieve files",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/lab-xinclude-attack",
+      "primary_method": "xinclude-file-read",
+      "method_tags": [
+        "xxe",
+        "xinclude",
+        "partial-xml-control",
+        "file-uri-read",
+        "parse-text-include",
+        "in-band-response-disclosure"
+      ],
+      "input_surfaces": [
+        "XML field embedded server-side",
+        "productId or similar field",
+        "XInclude namespace"
+      ],
+      "payload_shapes": [
+        "inject an xi:include element with parse=text when the full XML document/DOCTYPE is not controllable"
+      ],
+      "validation_checks": [
+        "Use XInclude when user input is embedded into server-side XML and DOCTYPE control is unavailable.",
+        "Set parse=text for non-XML target content.",
+        "Confirm included content appears in the response or downstream rendering."
+      ],
+      "id": "c1368517411d533930fa8aad388872cd5f598b858641cc4da2f861863746acff",
+      "path": "/web-security/xxe/lab-xinclude-attack",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/lab-xinclude-attack"
+    },
+    {
+      "title": "Exploiting XXE via image file upload",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/xxe/lab-xxe-via-file-upload",
+      "primary_method": "svg-upload-xxe",
+      "method_tags": [
+        "xxe",
+        "file-upload",
+        "svg-xml-parser",
+        "image-processing-library",
+        "external-general-entity",
+        "file-uri-read",
+        "rendered-image-disclosure"
+      ],
+      "input_surfaces": [
+        "avatar/image upload",
+        "SVG XML file",
+        "server-side image processor such as Batik"
+      ],
+      "payload_shapes": [
+        "upload SVG XML that defines an entity and renders the entity value as text"
+      ],
+      "validation_checks": [
+        "Check whether image upload accepts SVG or XML-backed formats.",
+        "Confirm the server processes the SVG rather than only storing it.",
+        "Use rendered output evidence and avoid uploading harmful content outside authorized targets."
+      ],
+      "id": "4ceac806c4da1e13ac53fb88dcb8379ec824bdf1cd41ff24a3dc24a640ec5dbc",
+      "path": "/web-security/xxe/lab-xxe-via-file-upload",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt",
+        "sensitive_files.txt",
+        "burp_uploads.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/lab-xxe-via-file-upload"
+    },
+    {
+      "title": "Exploiting XXE to retrieve data by repurposing a local DTD",
+      "difficulty": "EXPERT",
+      "url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-trigger-error-message-by-repurposing-local-dtd",
+      "primary_method": "local-dtd-redefinition-error-exfiltration",
+      "method_tags": [
+        "xxe",
+        "blind-xxe",
+        "local-dtd-repurposing",
+        "parameter-entity",
+        "entity-redefinition",
+        "error-based-exfiltration",
+        "file-uri-read",
+        "parser-error-disclosure"
+      ],
+      "input_surfaces": [
+        "local DTD available on server",
+        "parameter entity redefinition",
+        "XML parser error path"
+      ],
+      "payload_shapes": [
+        "import a known local DTD and redefine one of its entities to force file content into an error"
+      ],
+      "validation_checks": [
+        "Use this path when external DTD loading is blocked but local DTDs can be referenced.",
+        "Identify plausible local DTD paths from the server OS/library stack.",
+        "Confirm the redefined entity creates an error message containing controlled proof data."
+      ],
+      "id": "b11258bd9b3daf4375587eb65e42b6a1a31c4e642b51100c63b5da534896f347",
+      "path": "/web-security/xxe/blind/lab-xxe-trigger-error-message-by-repurposing-local-dtd",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_params.txt",
+        "burp_uploads.txt",
+        "api_endpoints_clean.txt",
+        "param_urls_clean.txt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/xxe/blind/lab-xxe-trigger-error-message-by-repurposing-local-dtd"
+    }
+  ]
+}

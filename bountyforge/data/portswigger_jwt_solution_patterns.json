@@ -1,0 +1,464 @@
+{
+  "category": "JWT",
+  "category_id": "jwt",
+  "content_policy_note": "Derived JWT methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 8,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "1c5ba013f13bf76fde8d175cfc49bae5eb18e6139eb78e186686cbff1e6c7d02",
+      "input_surfaces": [
+        "JWT session cookie",
+        "sub / username / role claims",
+        "admin endpoint",
+        "signed token segments"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "unverified-signature",
+        "claim-tampering",
+        "decode-instead-of-verify",
+        "sub-claim",
+        "admin-bypass"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature",
+      "payload_shapes": [
+        "Modify a low-privilege JWT claim in a lab/owned setup without producing a valid new signature and verify whether the server still trusts it."
+      ],
+      "primary_method": "jwt-claim-tampering-with-unverified-signature",
+      "solution_read": true,
+      "solution_step_count": 5,
+      "title": "JWT authentication bypass via unverified signature",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the original signature no longer matches after claim modification.",
+        "Confirm the protected endpoint accepts the tampered token anyway."
+      ]
+    },
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "3390f79a2611b22e4fa8d437bd36fb902ea986c0fff45577c1543e0c634f3543",
+      "input_surfaces": [
+        "JWT header alg",
+        "JWT payload claims",
+        "empty signature segment",
+        "session cookie"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "alg-none",
+        "unsigned-token",
+        "flawed-signature-verification",
+        "trailing-dot",
+        "admin-bypass"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-flawed-signature-verification",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-flawed-signature-verification",
+      "payload_shapes": [
+        "In a lab/owned setup, switch the JWT header to an unsecured algorithm form, remove the signature while preserving the token structure, and verify whether the server accepts edited claims."
+      ],
+      "primary_method": "jwt-alg-none-or-unsigned-token-acceptance",
+      "solution_read": true,
+      "solution_step_count": 6,
+      "title": "JWT authentication bypass via flawed signature verification",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-flawed-signature-verification",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the token has no valid cryptographic signature.",
+        "Confirm the server accepts the unsigned token and grants the modified privilege."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "e9c7b6167992b3c62991a0f0b30c4b0f6e050a62099eea7092823b12da8356b0",
+      "input_surfaces": [
+        "signed JWT",
+        "HS256/HMAC alg",
+        "common secret wordlist",
+        "sub / role claims"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "weak-signing-key",
+        "hmac",
+        "hs256",
+        "hashcat",
+        "offline-secret-crack",
+        "resign-token"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-weak-signing-key",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-weak-signing-key",
+      "payload_shapes": [
+        "Perform offline key-strength validation against an owned/lab JWT, then use the recovered weak secret to sign a controlled claim change."
+      ],
+      "primary_method": "jwt-hmac-weak-secret-offline-crack-and-resign",
+      "solution_read": true,
+      "solution_step_count": 12,
+      "title": "JWT authentication bypass via weak signing key",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-weak-signing-key",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm a known weak secret reproduces the original signature locally.",
+        "Confirm the server accepts the re-signed modified token."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "a0101cde2e9ba5d478cf9734acc8c05e0dd944dd7ecbdec01a99e17a008f7b42",
+      "input_surfaces": [
+        "JWT header jwk parameter",
+        "JWT header kid",
+        "server key selection logic",
+        "modified claims"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "jwk-header-injection",
+        "embedded-jwk",
+        "self-signed-key",
+        "kid-match",
+        "key-confusion"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-jwk-header-injection",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-jwk-header-injection",
+      "payload_shapes": [
+        "Generate a lab/owned key pair, sign a modified token with the private key, and embed the matching public JWK in the token header."
+      ],
+      "primary_method": "jwt-embedded-jwk-self-signed-key-injection",
+      "solution_read": true,
+      "solution_step_count": 8,
+      "title": "JWT authentication bypass via jwk header injection",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-jwk-header-injection",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the server uses the embedded JWK rather than a trusted key store.",
+        "Confirm the modified claims are accepted only when the embedded key is present."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "01b6dad83328cfccc93032501b8d61bfc6683c5f5708bb2461495627003d1381",
+      "input_surfaces": [
+        "JWT header jku parameter",
+        "remote JWKS URL",
+        "kid value",
+        "server-side key fetch",
+        "modified claims"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "jku-header-injection",
+        "remote-jwks",
+        "jwk-set-url",
+        "trusted-url-bypass",
+        "key-confusion"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-jku-header-injection",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-jku-header-injection",
+      "payload_shapes": [
+        "Host a harmless controlled JWKS in a lab/owned setup, point jku to it, sign with the matching private key, and verify whether the server fetches and trusts it."
+      ],
+      "primary_method": "jwt-jku-header-remote-jwks-key-injection",
+      "solution_read": true,
+      "solution_step_count": 10,
+      "title": "JWT authentication bypass via jku header injection",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-jku-header-injection",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the server requests the controlled JWKS URL.",
+        "Confirm the token fails without the attacker-controlled JWKS and succeeds with it."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "b798d10d5ebbe86319083eaa1218f27ff9fe579f9e6e02a894077bb0cfe771e0",
+      "input_surfaces": [
+        "JWT header kid parameter",
+        "filesystem key lookup",
+        "path traversal sequences",
+        "predictable file contents",
+        "HMAC signing key"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "kid-header",
+        "path-traversal",
+        "key-file-selection",
+        "null-secret",
+        "symmetric-key-confusion"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-kid-header-path-traversal",
+      "path": "/web-security/jwt/lab-jwt-authentication-bypass-via-kid-header-path-traversal",
+      "payload_shapes": [
+        "In a lab/owned setup, test whether kid is treated as a filesystem path and can select a predictable file as the verification key."
+      ],
+      "primary_method": "jwt-kid-path-traversal-key-file-confusion",
+      "solution_read": true,
+      "solution_step_count": 9,
+      "title": "JWT authentication bypass via kid header path traversal",
+      "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-kid-header-path-traversal",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the server key lookup is influenced by the kid header.",
+        "Confirm a token signed with the predicted selected file content is accepted."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "9d708e568bf709fea5f6ee5ec1adee4a431698058d548d2aaac268a4ddb4e87a",
+      "input_surfaces": [
+        "JWT alg header",
+        "RS256 public key / JWKS",
+        "HS256 re-signing",
+        "modified claims"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "algorithm-confusion",
+        "rs256-to-hs256",
+        "public-key-as-hmac-secret",
+        "jwks-public-key",
+        "key-confusion"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion",
+      "path": "/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion",
+      "payload_shapes": [
+        "In a lab/owned setup with an exposed public key, switch alg from asymmetric to symmetric and sign with the public key material as the HMAC secret."
+      ],
+      "primary_method": "jwt-rs-to-hs-algorithm-confusion-with-public-key",
+      "solution_read": true,
+      "solution_step_count": 12,
+      "title": "JWT authentication bypass via algorithm confusion",
+      "url": "https://portswigger.net/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm the application accepts both asymmetric and symmetric algorithms for the same key slot.",
+        "Confirm the public key material used for verification can also validate the HMAC signature."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "A JWT being decodable is not a vulnerability; JWT payloads are normally base64url encoded.",
+        "Changing claims locally is not impact unless the server accepts the modified token.",
+        "A missing exp claim is not automatically exploitable without a replay or privilege impact.",
+        "Client-side UI changes after token edits are not enough; prove server-side authorization changed.",
+        "Do not report weak-looking JWTs unless the signature verification, key handling, or access-control decision is actually broken."
+      ],
+      "id": "e63829c5fb147e8e34a3e9a001773db6312f2a223a1062fd226f44290457da78",
+      "input_surfaces": [
+        "multiple RS256 JWTs from same key",
+        "JWT signatures",
+        "derived public key candidates",
+        "HS256 re-signed token"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "burp_params.txt",
+        "Authorization and Cookie headers containing JWT-like tokens",
+        "response headers: Set-Cookie, Location, WWW-Authenticate"
+      ],
+      "method_tags": [
+        "jwt",
+        "algorithm-confusion",
+        "no-exposed-key",
+        "rsa-public-key-derivation",
+        "token-pair-analysis",
+        "sig2n",
+        "public-key-as-hmac-secret"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion-with-no-exposed-key",
+      "path": "/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion-with-no-exposed-key",
+      "payload_shapes": [
+        "In a lab/owned setup, collect multiple valid tokens signed by the same RSA key, derive candidate public keys from token pairs, then test algorithm confusion with the derived key material."
+      ],
+      "primary_method": "jwt-rs-to-hs-confusion-public-key-derived-from-token-pairs",
+      "solution_read": true,
+      "solution_step_count": 14,
+      "title": "JWT authentication bypass via algorithm confusion with no exposed key",
+      "url": "https://portswigger.net/web-security/jwt/algorithm-confusion/lab-jwt-authentication-bypass-via-algorithm-confusion-with-no-exposed-key",
+      "validation_checks": [
+        "Use only labs, owned applications, or explicitly authorized JWT-protected flows.",
+        "Decode JWT header and payload locally first; preserve original token, modified token, endpoint, and response status.",
+        "Verify impact with an owned low-privilege account before testing admin or cross-user claims.",
+        "Confirm the server accepts the modified token, not just that the client decodes it.",
+        "Record token location: Cookie, Authorization Bearer, URL parameter, WebSocket message, or storage value.",
+        "Confirm derived public key candidates validate the original token signatures locally.",
+        "Confirm the server accepts a modified HS256 token signed with the derived public key material."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "jwt-alg-none-or-unsigned-token-acceptance": [
+      "JWT authentication bypass via flawed signature verification"
+    ],
+    "jwt-claim-tampering-with-unverified-signature": [
+      "JWT authentication bypass via unverified signature"
+    ],
+    "jwt-embedded-jwk-self-signed-key-injection": [
+      "JWT authentication bypass via jwk header injection"
+    ],
+    "jwt-hmac-weak-secret-offline-crack-and-resign": [
+      "JWT authentication bypass via weak signing key"
+    ],
+    "jwt-jku-header-remote-jwks-key-injection": [
+      "JWT authentication bypass via jku header injection"
+    ],
+    "jwt-kid-path-traversal-key-file-confusion": [
+      "JWT authentication bypass via kid header path traversal"
+    ],
+    "jwt-rs-to-hs-algorithm-confusion-with-public-key": [
+      "JWT authentication bypass via algorithm confusion"
+    ],
+    "jwt-rs-to-hs-confusion-public-key-derived-from-token-pairs": [
+      "JWT authentication bypass via algorithm confusion with no exposed key"
+    ]
+  },
+  "solutions_read": 8,
+  "source": "https://portswigger.net/web-security/jwt"
+}

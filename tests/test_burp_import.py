@@ -6,9 +6,9 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
-from jshunter.burp import import_burp_xml, load_burp_records, _asset_filter_bucket, _burp_target_filters, _filter_records_by_host, _lines_from_records, _parse_mcp_history_text
-from jshunter.hypothesis_engine import generate_hypotheses
-from jshunter.cli import _default_burp_proxy_jar, _resolve_burp_runtime
+from bountyforge.burp import import_burp_xml, load_burp_records, _asset_filter_bucket, _burp_target_filters, _filter_records_by_host, _lines_from_records, _parse_mcp_history_text
+from bountyforge.hypothesis_engine import generate_hypotheses
+from bountyforge.cli import _default_burp_proxy_jar, _resolve_burp_runtime
 
 
 def _b64(text):
@@ -162,7 +162,7 @@ class BurpImportTests(unittest.TestCase):
             self.assertIn("burp_report.md", summary["files"])
             self.assertIn("burp_requests_pretty.txt", summary["files"])
             self.assertTrue((out / "burp_params.txt").exists())
-            self.assertIn("JSHunter Burp Traffic Report", (out / "burp_report.md").read_text())
+            self.assertIn("BountyForge Burp Traffic Report", (out / "burp_report.md").read_text())
             self.assertIn("[REQUEST]", (out / "burp_requests_pretty.txt").read_text())
             self.assertIn("IDOR", " ".join(titles))
             self.assertIn("CSRF", " ".join(titles))

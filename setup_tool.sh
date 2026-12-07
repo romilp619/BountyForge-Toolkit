@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Install JSHunter and its external command-line dependencies on Kali/Debian.
+# Install BountyForge and its external command-line dependencies on Kali/Debian.
 # Safe to run again: existing tools are detected and skipped.
 
 set -u
@@ -84,8 +84,8 @@ install_python_tools() {
     fi
 }
 
-install_jshunter_environment() {
-    info "Preparing JSHunter Python environment"
+install_bountyforge_environment() {
+    info "Preparing BountyForge Python environment"
     if [[ ! -x "$ROOT_DIR/.venv/bin/python" ]]; then
         python3 -m venv "$ROOT_DIR/.venv" || {
             warn "Could not create .venv"
@@ -95,9 +95,9 @@ install_jshunter_environment() {
     fi
     if "$ROOT_DIR/.venv/bin/python" -m pip install --upgrade pip && \
        "$ROOT_DIR/.venv/bin/python" -m pip install -r "$ROOT_DIR/requirements.txt"; then
-        ok "JSHunter Python dependencies installed"
+        ok "BountyForge Python dependencies installed"
     else
-        warn "JSHunter Python dependency installation failed"
+        warn "BountyForge Python dependency installation failed"
         FAILURES+=("python-requirements")
     fi
 }
@@ -120,7 +120,7 @@ verify_tools() {
 }
 
 main() {
-    printf '\nJSHunter Kali Tool Setup\n========================\n'
+    printf '\nBountyForge Kali Tool Setup\n========================\n'
     add_path_to_shell
     install_apt_dependencies
 
@@ -134,7 +134,7 @@ main() {
     install_go_tool sourcemapper github.com/denandz/sourcemapper@latest
 
     install_python_tools
-    install_jshunter_environment
+    install_bountyforge_environment
     verify_tools
 
     if ((${#FAILURES[@]})); then
@@ -145,8 +145,8 @@ main() {
     fi
 
     printf '\n'
-    ok "All JSHunter tools are ready"
-    printf 'Start JSHunter with:\n  cd %q\n  source .venv/bin/activate\n  python3 jshunter.py\n' "$ROOT_DIR"
+    ok "All BountyForge tools are ready"
+    printf 'Start BountyForge with:\n  cd %q\n  source .venv/bin/activate\n  python3 bountyforge.py\n' "$ROOT_DIR"
 }
 
 main "$@"

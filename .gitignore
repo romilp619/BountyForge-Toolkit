@@ -68,5 +68,5 @@ Thumbs.db
 
 # Ignore ad-hoc target folders at repo root, but keep source/tests tracked
 /*/
-!/jshunter/
+!/bountyforge/
 !/tests/

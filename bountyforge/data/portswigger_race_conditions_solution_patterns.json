@@ -1,0 +1,365 @@
+{
+  "category": "Race conditions",
+  "category_id": "race-conditions",
+  "content_policy_note": "Derived race condition methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 6,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "93e6ca17d9b52ed52a43ab57ed12be395d0766f8c58541cbaecd8f1418912a69",
+      "input_surfaces": [
+        "single-use coupon / discount endpoint",
+        "cart or checkout state",
+        "parallel POST group",
+        "order total / balance response"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "limit-overrun",
+        "single-use-coupon",
+        "parallel-requests",
+        "single-packet-attack",
+        "toctou"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-limit-overrun",
+      "path": "/web-security/race-conditions/lab-race-conditions-limit-overrun",
+      "payload_shapes": [
+        "Send a baseline single-use action sequentially, then repeat the same state-changing request in a synchronized parallel group in a lab/owned setup."
+      ],
+      "primary_method": "parallel-single-use-limit-overrun",
+      "solution_read": true,
+      "solution_step_count": 8,
+      "title": "Limit overrun race conditions",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-limit-overrun",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm sequential reuse is rejected.",
+        "Confirm parallel reuse applies the one-time action more than once to server-side state."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "29118bf96eda68696455206d01f5dcd44e5dfd57fc51f8be70d4146bf8c49072",
+      "input_surfaces": [
+        "login endpoint",
+        "failed-attempt counter",
+        "parallel credential attempts",
+        "rate-limit response",
+        "successful login response"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "rate-limit-bypass",
+        "login-bruteforce",
+        "parallel-requests",
+        "counter-race",
+        "single-packet-attack"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-bypassing-rate-limits",
+      "path": "/web-security/race-conditions/lab-race-conditions-bypassing-rate-limits",
+      "payload_shapes": [
+        "In a lab/owned account setup, benchmark the failed-login lockout limit, then send multiple candidate attempts in the same parallel request window."
+      ],
+      "primary_method": "parallel-login-rate-limit-counter-race",
+      "solution_read": true,
+      "solution_step_count": 10,
+      "title": "Bypassing rate limits via race conditions",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-bypassing-rate-limits",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm sequential attempts hit a lockout or delay.",
+        "Confirm parallel attempts exceed the limit and one valid credential can still succeed."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "167394bd4478dd05f683affd8d0bf579e9daf428cb0808509ba8f76b1a12c046",
+      "input_surfaces": [
+        "payment or checkout endpoint",
+        "cart modification endpoint",
+        "order confirmation endpoint",
+        "same account/cart object",
+        "parallel mixed request group"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "multi-endpoint",
+        "cart-payment",
+        "state-machine",
+        "connection-warming",
+        "order-confirmation"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-multi-endpoint",
+      "path": "/web-security/race-conditions/lab-race-conditions-multi-endpoint",
+      "payload_shapes": [
+        "Align two different endpoints that touch the same order/cart state so one validates payment while the other changes the cart in the race window."
+      ],
+      "primary_method": "multi-endpoint-cart-payment-state-collision",
+      "solution_read": true,
+      "solution_step_count": 12,
+      "title": "Multi-endpoint race conditions",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-multi-endpoint",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm each endpoint works normally in sequence and does not produce impact.",
+        "Confirm parallel timing changes final order/cart/payment state in a way sequential requests cannot."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "71c6fcf0f90655384236e0540795d7a265f823ea1258f995b615cf351fe32a56",
+      "input_surfaces": [
+        "single state-changing endpoint",
+        "two different parameter values",
+        "same session or related records",
+        "email/password reset workflow",
+        "parallel request pair"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "single-endpoint",
+        "session-state",
+        "email-change",
+        "password-reset",
+        "same-route-different-values"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-single-endpoint",
+      "path": "/web-security/race-conditions/lab-race-conditions-single-endpoint",
+      "payload_shapes": [
+        "Send the same endpoint in parallel with different parameter values to test whether the session/object ends in a mixed state."
+      ],
+      "primary_method": "single-endpoint-session-state-collision",
+      "solution_read": true,
+      "solution_step_count": 11,
+      "title": "Single-endpoint race conditions",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-single-endpoint",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm sequential different-value requests do not produce the mixed state.",
+        "Confirm parallel requests create an inconsistent state, token assignment, or verification outcome."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "78911fb5a8391a1df80981ae967ce751b903dcbed81805da32763871a68ac88a",
+      "input_surfaces": [
+        "password reset endpoint",
+        "token generation timing",
+        "two accounts",
+        "email token delivery",
+        "parallel reset requests"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "time-sensitive",
+        "timestamp-token",
+        "password-reset",
+        "parallel-reset",
+        "predictable-token"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-exploiting-time-sensitive-vulnerabilities",
+      "path": "/web-security/race-conditions/lab-race-conditions-exploiting-time-sensitive-vulnerabilities",
+      "payload_shapes": [
+        "Trigger time-sensitive token generation for two owned/lab accounts in the same timing window and compare whether generated tokens collide or become predictable."
+      ],
+      "primary_method": "timestamp-token-generation-collision",
+      "solution_read": true,
+      "solution_step_count": 12,
+      "title": "Exploiting time-sensitive vulnerabilities",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-exploiting-time-sensitive-vulnerabilities",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm tokens generated sequentially differ.",
+        "Confirm synchronized requests produce matching or predictably related tokens with account-impact proof."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "One fast response or one error is not a race condition; compare sequential and parallel behavior.",
+        "Network jitter alone is not impact; prove a state collision or business-logic violation.",
+        "Client-side UI duplication is not enough unless the server-side state changes.",
+        "Session locking may hide a race; test with separate sessions only when authorized and relevant.",
+        "Rate limiting differences must produce a bypassable security impact, not just different error timing."
+      ],
+      "id": "36e4a9ea055e676d694da84e3520445fb2fa3bbc8f0fce922c9100971a4e90a9",
+      "input_surfaces": [
+        "registration or object creation endpoint",
+        "API key or verification field",
+        "parallel creation/use requests",
+        "array or null parameter encoding",
+        "newly created account/object"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_auth_flows.txt",
+        "burp_params.txt",
+        "burp_interesting_responses.txt",
+        "api_endpoints_clean.txt",
+        "order_endpoints.txt",
+        "customer_endpoints.txt",
+        "response timing, status, body deltas, and second-order state changes"
+      ],
+      "method_tags": [
+        "race-condition",
+        "partial-construction",
+        "uninitialized-value",
+        "account-registration",
+        "api-key-empty-array",
+        "object-substate"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-partial-construction",
+      "path": "/web-security/race-conditions/lab-race-conditions-partial-construction",
+      "payload_shapes": [
+        "In a lab/owned setup, race object creation against use of the object while a sensitive field is still uninitialized, then test type-confusion values such as empty arrays where relevant."
+      ],
+      "primary_method": "partial-object-construction-uninitialized-value-race",
+      "solution_read": true,
+      "solution_step_count": 13,
+      "title": "Partial construction race conditions",
+      "url": "https://portswigger.net/web-security/race-conditions/lab-race-conditions-partial-construction",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized state-changing workflows.",
+        "Benchmark sequential behavior first, then compare with parallel request groups.",
+        "Preserve the exact request group, timing method, number of parallel requests, and all response deltas.",
+        "Look for second-order proof: balance changes, cart/order state, login attempts, emails, tokens, or new object visibility.",
+        "Reduce the request group to the smallest reproducible collision before reporting.",
+        "Confirm the object exists briefly before all security fields are initialized.",
+        "Confirm a request using the uninitialized value or type-confused equivalent succeeds only during the race window."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "multi-endpoint-cart-payment-state-collision": [
+      "Multi-endpoint race conditions"
+    ],
+    "parallel-login-rate-limit-counter-race": [
+      "Bypassing rate limits via race conditions"
+    ],
+    "parallel-single-use-limit-overrun": [
+      "Limit overrun race conditions"
+    ],
+    "partial-object-construction-uninitialized-value-race": [
+      "Partial construction race conditions"
+    ],
+    "single-endpoint-session-state-collision": [
+      "Single-endpoint race conditions"
+    ],
+    "timestamp-token-generation-collision": [
+      "Exploiting time-sensitive vulnerabilities"
+    ]
+  },
+  "solutions_read": 6,
+  "source": "https://portswigger.net/web-security/race-conditions"
+}

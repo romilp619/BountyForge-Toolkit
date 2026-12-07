@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-ANSI-to-HTML converter for JSHunter output.
+ANSI-to-HTML converter for BountyForge output.
 Pipe terminal output through this to save with colors preserved.
 
 Usage:
-  python3 jshunter.py ... 2>&1 | python3 save_colored.py output.html
+  python3 bountyforge.py ... 2>&1 | python3 save_colored.py output.html
   
   # Or capture both terminal + file:
-  python3 jshunter.py ... 2>&1 | tee >(python3 save_colored.py output.html)
+  python3 bountyforge.py ... 2>&1 | tee >(python3 save_colored.py output.html)
 """
 
 import sys
@@ -91,7 +91,7 @@ def ansi_to_html(text):
     return ''.join(result)
 
 
-def generate_html(content, title="JSHunter v2.0 Output"):
+def generate_html(content, title="BountyForge v2.0 Output"):
     """Wrap converted content in a full HTML page."""
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
@@ -198,7 +198,7 @@ def generate_html(content, title="JSHunter v2.0 Output"):
 </head>
 <body>
 <div class="header">
-  <h1>⚡ JSHunter v2.0 — Scan Report</h1>
+  <h1>⚡ BountyForge v2.0 — Scan Report</h1>
   <div class="meta">Generated: {ts} | Automated Bug Bounty Pipeline</div>
 </div>
 <div class="toolbar">

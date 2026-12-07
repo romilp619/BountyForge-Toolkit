@@ -1,0 +1,792 @@
+{
+  "category": "Authentication",
+  "category_id": "authentication",
+  "content_policy_note": "Derived authentication methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 14,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "bb33e208e844c60faa4fe5876260053b536745d65312212a398ef5799fad29c8",
+      "input_surfaces": [
+        "POST /login",
+        "username parameter",
+        "password parameter",
+        "error message body",
+        "response length/status"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "username-enumeration",
+        "differential-error-message",
+        "invalid-username-vs-incorrect-password",
+        "response-length-differential",
+        "password-bruteforce-followup"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses",
+      "path": "/web-security/authentication/password-based/lab-username-enumeration-via-different-responses",
+      "payload_shapes": [
+        "Submit candidate usernames with the same invalid password and compare error text or length.",
+        "After identifying a valid username, test candidate passwords and look for successful login behavior such as a redirect."
+      ],
+      "primary_method": "username-enumeration-different-error-response",
+      "solution_read": true,
+      "solution_step_count": 3,
+      "title": "Username enumeration via different responses",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm invalid usernames produce one response and the valid username produces a different response.",
+        "Use at least two known-invalid usernames as controls.",
+        "Validate the discovered username only in the lab or authorized test scope."
+      ]
+    },
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "55a6f6d2de02362486d2c507f3191adb99fb573cd1583e7a69246d62445ed703",
+      "input_surfaces": [
+        "/login2",
+        "/my-account",
+        "partially authenticated session",
+        "protected account route"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "mfa-bypass",
+        "two-factor-bypass",
+        "direct-account-route",
+        "incomplete-login-state",
+        "session-state-confusion"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-simple-bypass",
+      "path": "/web-security/authentication/multi-factor/lab-2fa-simple-bypass",
+      "payload_shapes": [
+        "After password authentication but before MFA verification, request the protected account route directly."
+      ],
+      "primary_method": "post-password-2fa-route-bypass",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "2FA simple bypass",
+      "url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-simple-bypass",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Show the same protected route is blocked before login.",
+        "Show it becomes accessible after password step without a valid MFA code."
+      ]
+    },
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "a2aa25c63138601f68030a53721c7e4e4f97843ee4d4fff8c485bce7f03ea087",
+      "input_surfaces": [
+        "forgot-password reset form",
+        "reset token",
+        "hidden username field",
+        "new password submit"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "password-reset-flaw",
+        "token-not-validated",
+        "hidden-username-tampering",
+        "account-takeover",
+        "reset-token-logic"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-reset-broken-logic",
+      "path": "/web-security/authentication/other-mechanisms/lab-password-reset-broken-logic",
+      "payload_shapes": [
+        "Observe whether the reset token is required to open the form but ignored when submitting the new password.",
+        "Tamper the username field in the reset submit request in a lab or owned-account scenario."
+      ],
+      "primary_method": "password-reset-token-not-bound-on-submit",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Password reset broken logic",
+      "url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-reset-broken-logic",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm the token is not checked or not bound to the user during final password update.",
+        "Confirm the changed password works only for the intended test victim in the lab."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "4eacbb457e9ae79cc134bd8a335d37d42545fa6aa7306ff2f1d68b2cd9a1fe0d",
+      "input_surfaces": [
+        "POST /login",
+        "rendered error text",
+        "response body diff",
+        "response length"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "username-enumeration",
+        "subtle-error-message",
+        "grep-extract",
+        "punctuation-difference",
+        "password-bruteforce-followup"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-subtly-different-responses",
+      "path": "/web-security/authentication/password-based/lab-username-enumeration-via-subtly-different-responses",
+      "payload_shapes": [
+        "Extract the error message and compare small differences such as trailing punctuation or whitespace."
+      ],
+      "primary_method": "username-enumeration-subtle-response-diff",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Username enumeration via subtly different responses",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-subtly-different-responses",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Use exact body diffing, not visual inspection alone.",
+        "Repeat candidate usernames to confirm the subtle difference is stable."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "aac0059c54f24f1874ac6c39b2fa9f7b5e0d5ab84ad797d4ca300275cf14c842",
+      "input_surfaces": [
+        "POST /login",
+        "X-Forwarded-For header",
+        "username parameter",
+        "long password value",
+        "response time"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "username-enumeration",
+        "timing-side-channel",
+        "x-forwarded-for-bypass",
+        "ip-rate-limit-bypass",
+        "long-password-timing"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-response-timing",
+      "path": "/web-security/authentication/password-based/lab-username-enumeration-via-response-timing",
+      "payload_shapes": [
+        "Vary X-Forwarded-For to avoid per-IP throttling in a lab.",
+        "Use a long password and compare response time for candidate usernames."
+      ],
+      "primary_method": "username-enumeration-response-timing-with-xff-bypass",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Username enumeration via response timing",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-response-timing",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Run multiple trials per username and compare median timing.",
+        "Verify the timing signal remains after changing IP header values."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "6d4cc1c44751ee06710496ea067aa78c8b2cb01e7686737e13a7e88261d1471a",
+      "input_surfaces": [
+        "POST /login",
+        "lockout counter",
+        "known valid account",
+        "candidate target password"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "brute-force-protection",
+        "ip-block-bypass",
+        "valid-login-resets-counter",
+        "alternating-credential-attack",
+        "sequential-resource-pool"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-broken-bruteforce-protection-ip-block",
+      "path": "/web-security/authentication/password-based/lab-broken-bruteforce-protection-ip-block",
+      "payload_shapes": [
+        "Alternate a known valid login with target password attempts to reset the failure counter in the lab."
+      ],
+      "primary_method": "bruteforce-counter-reset-with-valid-login",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Broken brute-force protection, IP block",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-broken-bruteforce-protection-ip-block",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm a valid login resets the lockout counter.",
+        "Use sequential replay and stop immediately after a successful redirect."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "4b100811651a2caccd08e1ee3d2a1c92a26c52cfc3d73f7ee773282373d39d3c",
+      "input_surfaces": [
+        "POST /login",
+        "account lockout message",
+        "username parameter",
+        "repeated failed attempts"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "username-enumeration",
+        "account-lockout-oracle",
+        "lockout-error-message",
+        "null-payload-repetition",
+        "password-bruteforce-followup"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-account-lock",
+      "path": "/web-security/authentication/password-based/lab-username-enumeration-via-account-lock",
+      "payload_shapes": [
+        "Submit repeated failures for candidate usernames and identify which account triggers a lockout-specific message."
+      ],
+      "primary_method": "username-enumeration-account-lock-differential",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Username enumeration via account lock",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-account-lock",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm the lockout message only appears for a real username.",
+        "Wait for lockout reset before validating any password in the lab."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "ce4838d79961e13680ebec4ec6b7f31fb30b57ff632815e0712c399f5d054b82",
+      "input_surfaces": [
+        "/login2",
+        "verify parameter",
+        "mfa-code parameter",
+        "MFA code generation flow"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "mfa-bypass",
+        "two-factor-broken-logic",
+        "verify-parameter-tampering",
+        "mfa-code-bruteforce",
+        "user-binding-flaw"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-broken-logic",
+      "path": "/web-security/authentication/multi-factor/lab-2fa-broken-logic",
+      "payload_shapes": [
+        "Change the user identifier used by the MFA verification step and test whether code generation/validation is bound to the session user."
+      ],
+      "primary_method": "mfa-code-generation-user-parameter-tampering",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "2FA broken logic",
+      "url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-broken-logic",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Show the verify parameter controls which user's MFA code is generated or checked.",
+        "Confirm the final session belongs to the targeted lab account."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "2f93ccbfee70335f0c3f0cc709c7f5b943c3facc47e44078dc736744c336d304",
+      "input_surfaces": [
+        "stay-logged-in cookie",
+        "remember-me cookie",
+        "Base64 value",
+        "MD5 password hash"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "remember-me-cookie",
+        "weak-cookie-construction",
+        "base64-username-md5-password",
+        "offline-dictionary",
+        "cookie-forgery"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-brute-forcing-a-stay-logged-in-cookie",
+      "path": "/web-security/authentication/other-mechanisms/lab-brute-forcing-a-stay-logged-in-cookie",
+      "payload_shapes": [
+        "Identify deterministic cookie construction using username plus weak password hash and test forged values in a lab."
+      ],
+      "primary_method": "remember-me-cookie-offline-bruteforce",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Brute-forcing a stay-logged-in cookie",
+      "url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-brute-forcing-a-stay-logged-in-cookie",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Decode the cookie and confirm structure with an owned account.",
+        "Only test forged cookies against lab or owned accounts."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "151f941feb521716a2b1005d474bcf3f4ad34dee8790c892af3e36c88c22a128",
+      "input_surfaces": [
+        "remember-me cookie",
+        "stored XSS sink",
+        "cookie value",
+        "offline hash"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "offline-password-cracking",
+        "remember-me-cookie",
+        "stored-xss-chain",
+        "base64-md5-hash",
+        "credential-reuse-risk"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-offline-password-cracking",
+      "path": "/web-security/authentication/other-mechanisms/lab-offline-password-cracking",
+      "payload_shapes": [
+        "In a lab, chain stored XSS to collect a remember-me cookie and crack the weak password hash offline."
+      ],
+      "primary_method": "xss-stolen-remember-me-cookie-hash-cracking",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Offline password cracking",
+      "url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-offline-password-cracking",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm the hash format with owned-account cookies first.",
+        "Do not submit real client hashes to public cracking/search services."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "eb59e3d1483ff8122d7fde75e8e54fc95160ec5c56abdf09f3ef419b02939a4c",
+      "input_surfaces": [
+        "POST /forgot-password",
+        "X-Forwarded-Host header",
+        "reset link host",
+        "exploit-server logs"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "password-reset-flaw",
+        "password-reset-poisoning",
+        "x-forwarded-host",
+        "host-header-injection",
+        "reset-token-leak",
+        "account-takeover"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-reset-poisoning-via-middleware",
+      "path": "/web-security/authentication/other-mechanisms/lab-password-reset-poisoning-via-middleware",
+      "payload_shapes": [
+        "Test whether reset links trust X-Forwarded-Host and send tokens to an attacker-controlled host in a lab."
+      ],
+      "primary_method": "password-reset-poisoning-x-forwarded-host",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Password reset poisoning via middleware",
+      "url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-reset-poisoning-via-middleware",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Use only an owned callback host or lab exploit server.",
+        "Prove the generated reset link host is attacker-controlled and contains a valid token."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "11cd0613af5142781dc61c2957b8a8e46743d73f803b52c4eb6af5a5a5eb6b0a",
+      "input_surfaces": [
+        "password change form",
+        "current password field",
+        "new password mismatch",
+        "hidden username"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "brute-force-protection",
+        "password-change-oracle",
+        "hidden-username-tampering",
+        "error-message-oracle",
+        "current-password-enumeration"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-brute-force-via-password-change",
+      "path": "/web-security/authentication/other-mechanisms/lab-password-brute-force-via-password-change",
+      "payload_shapes": [
+        "Use password-change error differences to identify the current password in a lab while keeping new passwords mismatched."
+      ],
+      "primary_method": "password-change-current-password-oracle",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Password brute-force via password change",
+      "url": "https://portswigger.net/web-security/authentication/other-mechanisms/lab-password-brute-force-via-password-change",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm error text differs for correct current password versus incorrect current password.",
+        "Verify only in a lab or owned test account and avoid changing real user credentials."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "dd916d2af3738d723a751992ee4fe00db3c6300559f2e7a5a7efb312d264caa0",
+      "input_surfaces": [
+        "JSON login request",
+        "password array",
+        "username field",
+        "server-side JSON parsing"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "brute-force-protection",
+        "multiple-credentials-per-request",
+        "json-array-password",
+        "rate-limit-bypass",
+        "batch-login-attempt"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/password-based/lab-broken-brute-force-protection-multiple-credentials-per-request",
+      "path": "/web-security/authentication/password-based/lab-broken-brute-force-protection-multiple-credentials-per-request",
+      "payload_shapes": [
+        "In a lab, submit a JSON array of candidate passwords where the application expects one password string."
+      ],
+      "primary_method": "json-array-password-bruteforce-bypass",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "Broken brute-force protection, multiple credentials per request",
+      "url": "https://portswigger.net/web-security/authentication/password-based/lab-broken-brute-force-protection-multiple-credentials-per-request",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm the endpoint accepts arrays and evaluates multiple passwords in one request.",
+        "Confirm successful authentication with a redirect or authenticated session cookie."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "Do not treat a client-side redirect or UI-only message as authenticated access.",
+        "Repeat differential signals to rule out caching, rate limiting, jitter, or localization differences.",
+        "Do not report username enumeration unless the signal is reliable and reproducible.",
+        "Do not use real credentials, hashes, reset tokens, or MFA codes outside authorized test accounts."
+      ],
+      "id": "28468f8ce00fc3bd7c323d598659c718d294c4aa39e6a5e2b244b48b1116493e",
+      "input_surfaces": [
+        "/login",
+        "/login2",
+        "mfa-code parameter",
+        "session reset after failed MFA"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "account_compare/"
+      ],
+      "method_tags": [
+        "authentication",
+        "mfa-bypass",
+        "mfa-code-bruteforce",
+        "session-handling-macro",
+        "login-reset-bypass",
+        "four-digit-code",
+        "sequential-resource-pool"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-bypass-using-a-brute-force-attack",
+      "path": "/web-security/authentication/multi-factor/lab-2fa-bypass-using-a-brute-force-attack",
+      "payload_shapes": [
+        "Use a session-refresh/login macro in the lab to restore the pre-MFA state before each candidate MFA code."
+      ],
+      "primary_method": "mfa-bruteforce-with-session-macro",
+      "solution_read": true,
+      "solution_step_count": 2,
+      "title": "2FA bypass using a brute-force attack",
+      "url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-bypass-using-a-brute-force-attack",
+      "validation_checks": [
+        "Use only lab accounts, owned test accounts, or explicitly authorized users.",
+        "Capture the baseline request and response before changing authentication state, parameters, cookies, or headers.",
+        "Prove the changed behavior is server-side by replaying the request and recording status, response length, account identity, and session state.",
+        "Avoid real-user lockout, brute-force, or token abuse outside written rules of engagement.",
+        "Confirm failed MFA attempts log out or reset the flow.",
+        "Confirm the macro restores the same user's pre-MFA session before each code attempt."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "account-lockout-oracle": 1,
+    "account-takeover": 2,
+    "alternating-credential-attack": 1,
+    "authentication": 14,
+    "base64-md5-hash": 1,
+    "base64-username-md5-password": 1,
+    "batch-login-attempt": 1,
+    "brute-force-protection": 3,
+    "cookie-forgery": 1,
+    "credential-reuse-risk": 1,
+    "current-password-enumeration": 1,
+    "differential-error-message": 1,
+    "direct-account-route": 1,
+    "error-message-oracle": 1,
+    "four-digit-code": 1,
+    "grep-extract": 1,
+    "hidden-username-tampering": 2,
+    "host-header-injection": 1,
+    "incomplete-login-state": 1,
+    "invalid-username-vs-incorrect-password": 1,
+    "ip-block-bypass": 1,
+    "ip-rate-limit-bypass": 1,
+    "json-array-password": 1,
+    "lockout-error-message": 1,
+    "login-reset-bypass": 1,
+    "long-password-timing": 1,
+    "mfa-bypass": 3,
+    "mfa-code-bruteforce": 2,
+    "multiple-credentials-per-request": 1,
+    "null-payload-repetition": 1,
+    "offline-dictionary": 1,
+    "offline-password-cracking": 1,
+    "password-bruteforce-followup": 3,
+    "password-change-oracle": 1,
+    "password-reset-flaw": 2,
+    "password-reset-poisoning": 1,
+    "punctuation-difference": 1,
+    "rate-limit-bypass": 1,
+    "remember-me-cookie": 2,
+    "reset-token-leak": 1,
+    "reset-token-logic": 1,
+    "response-length-differential": 1,
+    "sequential-resource-pool": 2,
+    "session-handling-macro": 1,
+    "session-state-confusion": 1,
+    "stored-xss-chain": 1,
+    "subtle-error-message": 1,
+    "timing-side-channel": 1,
+    "token-not-validated": 1,
+    "two-factor-broken-logic": 1,
+    "two-factor-bypass": 1,
+    "user-binding-flaw": 1,
+    "username-enumeration": 4,
+    "valid-login-resets-counter": 1,
+    "verify-parameter-tampering": 1,
+    "weak-cookie-construction": 1,
+    "x-forwarded-for-bypass": 1,
+    "x-forwarded-host": 1
+  },
+  "solutions_read": 14,
+  "source": "https://portswigger.net/web-security/authentication"
+}

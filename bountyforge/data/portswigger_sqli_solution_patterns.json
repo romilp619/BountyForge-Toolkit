@@ -1,0 +1,651 @@
+{
+  "source": "https://portswigger.net/web-security/sql-injection",
+  "generated_at": "2026-07-06T08:02:16.439Z",
+  "content_policy_note": "Derived SQL injection methodology summaries. Full PortSwigger solution text is not copied.",
+  "category": "SQL injection",
+  "lab_count": 18,
+  "solutions_read": 18,
+  "methodology_groups": {
+    "boolean-condition-bypass": [
+      "SQL injection vulnerability in WHERE clause allowing retrieval of hidden data"
+    ],
+    "authentication-bypass": [
+      "SQL injection vulnerability allowing login bypass"
+    ],
+    "db-fingerprint-or-enumeration": [
+      "SQL injection attack, querying the database type and version on Oracle",
+      "SQL injection attack, querying the database type and version on MySQL and Microsoft",
+      "SQL injection attack, listing the database contents on non-Oracle databases",
+      "SQL injection attack, listing the database contents on Oracle"
+    ],
+    "union-based-extraction": [
+      "SQL injection UNION attack, determining the number of columns returned by the query",
+      "SQL injection UNION attack, finding a column containing text",
+      "SQL injection UNION attack, retrieving data from other tables",
+      "SQL injection UNION attack, retrieving multiple values in a single column"
+    ],
+    "blind-sqli": [
+      "Blind SQL injection with conditional responses",
+      "Blind SQL injection with conditional errors",
+      "Blind SQL injection with time delays",
+      "Blind SQL injection with time delays and information retrieval",
+      "Blind SQL injection with out-of-band interaction",
+      "Blind SQL injection with out-of-band data exfiltration"
+    ],
+    "boolean-blind": [
+      "Blind SQL injection with conditional responses"
+    ],
+    "error-based-blind": [
+      "Blind SQL injection with conditional errors"
+    ],
+    "visible-error-based": [
+      "Visible error-based SQL injection"
+    ],
+    "time-based-blind": [
+      "Blind SQL injection with time delays",
+      "Blind SQL injection with time delays and information retrieval"
+    ],
+    "out-of-band-sqli": [
+      "Blind SQL injection with out-of-band interaction",
+      "Blind SQL injection with out-of-band data exfiltration"
+    ],
+    "filter-bypass": [
+      "SQL injection with filter bypass via XML encoding"
+    ]
+  },
+  "labs": [
+    {
+      "title": "SQL injection vulnerability in WHERE clause allowing retrieval of hidden data",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data",
+      "solution_read": true,
+      "method_tags": [
+        "boolean-condition-bypass"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data",
+      "primary_method": "boolean-condition-bypass",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection vulnerability allowing login bypass",
+      "difficulty": "APPRENTICE",
+      "url": "https://portswigger.net/web-security/sql-injection/lab-login-bypass",
+      "solution_read": true,
+      "method_tags": [
+        "authentication-bypass"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "login form username/password parameters"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Use owned test accounts and never target real users."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/lab-login-bypass",
+      "primary_method": "authentication-bypass",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection attack, querying the database type and version on Oracle",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-querying-database-version-oracle",
+      "solution_read": true,
+      "method_tags": [
+        "db-fingerprint-or-enumeration"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-querying-database-version-oracle",
+      "primary_method": "db-fingerprint-or-enumeration",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection attack, querying the database type and version on MySQL and Microsoft",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-querying-database-version-mysql-microsoft",
+      "solution_read": true,
+      "method_tags": [
+        "db-fingerprint-or-enumeration"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-querying-database-version-mysql-microsoft",
+      "primary_method": "db-fingerprint-or-enumeration",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection attack, listing the database contents on non-Oracle databases",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-listing-database-contents-non-oracle",
+      "solution_read": true,
+      "method_tags": [
+        "db-fingerprint-or-enumeration"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-listing-database-contents-non-oracle",
+      "primary_method": "db-fingerprint-or-enumeration",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection attack, listing the database contents on Oracle",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-listing-database-contents-oracle",
+      "solution_read": true,
+      "method_tags": [
+        "db-fingerprint-or-enumeration"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/examining-the-database/lab-listing-database-contents-oracle",
+      "primary_method": "db-fingerprint-or-enumeration",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection UNION attack, determining the number of columns returned by the query",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-determine-number-of-columns",
+      "solution_read": true,
+      "method_tags": [
+        "union-based-extraction"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "visible response sink with query result rendering"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Validate column count and compatible data type before any data extraction."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-determine-number-of-columns",
+      "primary_method": "union-based-extraction",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection UNION attack, finding a column containing text",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-find-column-containing-text",
+      "solution_read": true,
+      "method_tags": [
+        "union-based-extraction"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "visible response sink with query result rendering"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Validate column count and compatible data type before any data extraction."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-find-column-containing-text",
+      "primary_method": "union-based-extraction",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection UNION attack, retrieving data from other tables",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-data-from-other-tables",
+      "solution_read": true,
+      "method_tags": [
+        "union-based-extraction"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "visible response sink with query result rendering"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Validate column count and compatible data type before any data extraction."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-data-from-other-tables",
+      "primary_method": "union-based-extraction",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection UNION attack, retrieving multiple values in a single column",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-multiple-values-in-single-column",
+      "solution_read": true,
+      "method_tags": [
+        "union-based-extraction"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "visible response sink with query result rendering"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Validate column count and compatible data type before any data extraction."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-multiple-values-in-single-column",
+      "primary_method": "union-based-extraction",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with conditional responses",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-responses",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "boolean-blind"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-responses",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with conditional errors",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-errors",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "error-based-blind"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-errors",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Visible error-based SQL injection",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-sql-injection-visible-error-based",
+      "solution_read": true,
+      "method_tags": [
+        "visible-error-based"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-sql-injection-visible-error-based",
+      "primary_method": "visible-error-based",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with time delays",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-time-delays",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "time-based-blind"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect",
+        "stable endpoint suitable for repeated timing comparison"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-time-delays",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with time delays and information retrieval",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-time-delays-info-retrieval",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "time-based-blind"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect",
+        "stable endpoint suitable for repeated timing comparison"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-time-delays-info-retrieval",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with out-of-band interaction",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-out-of-band",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "out-of-band-sqli"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect",
+        "database network egress path to approved callback domain"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter.",
+        "Only use approved collaborator/callback infrastructure and record DNS/HTTP proof safely."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-out-of-band",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "Blind SQL injection with out-of-band data exfiltration",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/blind/lab-out-of-band-data-exfiltration",
+      "solution_read": true,
+      "method_tags": [
+        "blind-sqli",
+        "out-of-band-sqli"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "cookie/header/parameter where content changes are indirect",
+        "database network egress path to approved callback domain"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only.",
+        "Run repeated controls to separate true signal from network jitter.",
+        "Only use approved collaborator/callback infrastructure and record DNS/HTTP proof safely."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/blind/lab-out-of-band-data-exfiltration",
+      "primary_method": "blind-sqli",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    },
+    {
+      "title": "SQL injection with filter bypass via XML encoding",
+      "difficulty": "PRACTITIONER",
+      "url": "https://portswigger.net/web-security/sql-injection/lab-sql-injection-with-filter-bypass-via-xml-encoding",
+      "solution_read": true,
+      "method_tags": [
+        "filter-bypass"
+      ],
+      "input_surfaces": [
+        "request parameter or cookie processed by SQL backend",
+        "structured body such as XML or encoded input"
+      ],
+      "validation_checks": [
+        "Baseline normal request first; compare status, length, title, body markers, and timing.",
+        "Use only minimal reversible probes on authorized targets.",
+        "Confirm the behavior happens server-side, not from client-side rendering only."
+      ],
+      "bountyforge_inputs": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/sql-injection/lab-sql-injection-with-filter-bypass-via-xml-encoding",
+      "primary_method": "filter-bypass",
+      "bountyforge_artifacts": [
+        "param_urls_clean.txt",
+        "burp_params.txt",
+        "burp_requests_pretty.txt",
+        "burp_requests.jsonl"
+      ]
+    }
+  ]
+}

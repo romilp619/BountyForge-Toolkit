@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""JSHunter v2.3 - Authorized Bug Bounty JS Analysis Pipeline"""
+"""BountyForge v2.3 - Authorized Bug Bounty JS Analysis Pipeline"""
 
 from setuptools import setup, find_packages
 
 setup(
-    name="jshunter",
+    name="bountyforge",
     version="2.3.0",
     description="Authorized bug bounty recon and JavaScript analysis pipeline",
     author="Romil",
@@ -25,7 +25,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "jshunter=jshunter.cli:main",
+            "bountyforge=bountyforge.cli:main",
         ],
     },
 )

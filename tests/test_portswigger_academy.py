@@ -1,6 +1,6 @@
 import unittest
 
-from jshunter.portswigger_academy import (
+from bountyforge.portswigger_academy import (
     academy_stats,
     load_academy,
     load_solution_patterns,

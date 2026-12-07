@@ -1,0 +1,364 @@
+{
+  "category": "OAuth authentication",
+  "category_id": "oauth-authentication",
+  "content_policy_note": "Derived OAuth methodology summaries only; not a copy of PortSwigger solution prose.",
+  "lab_count": 6,
+  "labs": [
+    {
+      "difficulty": "APPRENTICE",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "f12c0972c9b99d48a344c37883cce2e82b5a29c5fa1dbb51d0860363f805ad70",
+      "input_surfaces": [
+        "OAuth implicit-flow callback",
+        "access_token fragment",
+        "client-side /authenticate or profile request",
+        "email or username claim sent by browser"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "implicit-flow",
+        "client-side-token-trust",
+        "email-claim-tampering",
+        "account-authentication-bypass",
+        "post-auth-profile-request"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/lab-oauth-authentication-bypass-via-oauth-implicit-flow",
+      "path": "/web-security/oauth/lab-oauth-authentication-bypass-via-oauth-implicit-flow",
+      "payload_shapes": [
+        "Authenticate normally, then inspect the client-side request that tells the application which OAuth profile/email to trust.",
+        "In a lab or owned test setup, alter only the client-submitted identity field and verify whether the application logs in as that identity without server-side token validation."
+      ],
+      "primary_method": "implicit-flow-client-side-email-trust-bypass",
+      "solution_read": true,
+      "solution_step_count": 5,
+      "title": "Authentication bypass via OAuth implicit flow",
+      "url": "https://portswigger.net/web-security/oauth/lab-oauth-authentication-bypass-via-oauth-implicit-flow",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm the app accepts identity data supplied by the browser instead of deriving it from the provider-side token.",
+        "Confirm changing the email/subject value switches the application account."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "832aba2ee324f0e0d7fd3881acff87490bf540d183ebbeccffffd71f5310a150",
+      "input_surfaces": [
+        "OpenID configuration",
+        "dynamic client registration endpoint",
+        "logo_uri / client_uri / jwks_uri metadata fields",
+        "provider-side image or metadata fetch"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "openid",
+        "dynamic-client-registration",
+        "ssrf",
+        "logo_uri",
+        "client-registration",
+        "server-side-fetch"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/openid/lab-oauth-ssrf-via-openid-dynamic-client-registration",
+      "path": "/web-security/oauth/openid/lab-oauth-ssrf-via-openid-dynamic-client-registration",
+      "payload_shapes": [
+        "Register a dynamic OpenID client with a harmless controlled URL in a fetchable metadata field such as logo_uri.",
+        "Verify the provider performs a server-side fetch before testing any internal or sensitive target permitted by the lab/ROE."
+      ],
+      "primary_method": "openid-dynamic-client-registration-logo-uri-ssrf",
+      "solution_read": true,
+      "solution_step_count": 6,
+      "title": "SSRF via OpenID dynamic client registration",
+      "url": "https://portswigger.net/web-security/oauth/openid/lab-oauth-ssrf-via-openid-dynamic-client-registration",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm the registration endpoint is enabled and accepts attacker-controlled client metadata.",
+        "Confirm a server-side callback from the OAuth/OpenID service to the controlled URL."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "6277e415ef43d61680e72e8facbeceacf6e3e4957f85c443470fa06ad977b666",
+      "input_surfaces": [
+        "link social account flow",
+        "OAuth callback",
+        "state parameter",
+        "authorization code",
+        "account settings"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "account-linking",
+        "missing-state",
+        "csrf",
+        "forced-linking",
+        "authorization-code"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/lab-oauth-forced-oauth-profile-linking",
+      "path": "/web-security/oauth/lab-oauth-forced-oauth-profile-linking",
+      "payload_shapes": [
+        "Start account-linking as attacker and capture the callback containing the attacker's code before it is consumed.",
+        "If state is absent or not session-bound, deliver that callback to a second owned/victim test session and verify the victim account links to the attacker's provider identity."
+      ],
+      "primary_method": "missing-state-forced-oauth-profile-linking",
+      "solution_read": true,
+      "solution_step_count": 7,
+      "title": "Forced OAuth profile linking",
+      "url": "https://portswigger.net/web-security/oauth/lab-oauth-forced-oauth-profile-linking",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm the OAuth linking flow has no state value or accepts an attacker-issued state/code in another session.",
+        "Confirm the second account is linked to the attacker's OAuth profile after visiting the crafted callback."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "8df8965d53d202be54b51a34cae42dca0806945f7ef11146e8a1905bf9f71f6b",
+      "input_surfaces": [
+        "authorization endpoint",
+        "redirect_uri parameter",
+        "authorization code callback",
+        "OAuth login flow"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "redirect_uri",
+        "authorization-code-leak",
+        "account-hijack",
+        "redirect-uri-validation-bypass",
+        "code-theft"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/lab-oauth-account-hijacking-via-redirect-uri",
+      "path": "/web-security/oauth/lab-oauth-account-hijacking-via-redirect-uri",
+      "payload_shapes": [
+        "Test whether redirect_uri can be changed to a controlled callback while keeping the legitimate client_id and scope.",
+        "In a lab/owned setup, capture the authorization code sent to the controlled callback and replay it to the legitimate callback to prove account takeover impact."
+      ],
+      "primary_method": "weak-redirect-uri-code-theft-account-hijack",
+      "solution_read": true,
+      "solution_step_count": 5,
+      "title": "OAuth account hijacking via redirect_uri",
+      "url": "https://portswigger.net/web-security/oauth/lab-oauth-account-hijacking-via-redirect-uri",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm the provider redirects authorization code to a non-registered or weakly validated redirect_uri.",
+        "Confirm the stolen code can complete login before expiry and is bound to the victim's OAuth approval."
+      ]
+    },
+    {
+      "difficulty": "PRACTITIONER",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "59fa9eb2f6bea4ef7b1872b98ff18e315d1981de5fae4917388f9942c98d8682",
+      "input_surfaces": [
+        "redirect_uri parameter",
+        "open redirect endpoint",
+        "access_token URL fragment",
+        "client-side redirect script"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "implicit-flow",
+        "open-redirect",
+        "access-token-leak",
+        "redirect_uri-path-traversal",
+        "fragment-forwarding"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-an-open-redirect",
+      "path": "/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-an-open-redirect",
+      "payload_shapes": [
+        "Find an open redirect path on the trusted redirect_uri origin.",
+        "Set redirect_uri to the trusted path that forwards to a controlled endpoint and verify the implicit-flow access token is delivered or forwarded."
+      ],
+      "primary_method": "oauth-token-theft-via-open-redirect-chain",
+      "solution_read": true,
+      "solution_step_count": 8,
+      "title": "Stealing OAuth access tokens via an open redirect",
+      "url": "https://portswigger.net/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-an-open-redirect",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm redirect_uri validation allows the open-redirect path under the trusted origin.",
+        "Confirm the access_token fragment reaches the controlled endpoint or is otherwise exposed outside the trusted origin."
+      ]
+    },
+    {
+      "difficulty": "EXPERT",
+      "false_positive_checks": [
+        "A reflected redirect_uri is not enough; prove code/token delivery, account linking, or SSRF impact.",
+        "Do not report normal OAuth redirects when the provider validates redirect_uri exactly.",
+        "Do not confuse client-side fragment handling with server-side token disclosure unless the token reaches another origin or account.",
+        "If state/nonce exists, verify it is enforced and bound to the session before treating it as missing.",
+        "Keep third-party tracker redirects separate from the OAuth security boundary unless they receive OAuth secrets."
+      ],
+      "id": "db65a3fdb4039c8d0b1fb7af3816acac95c2bd0319a92050d9d0aab3cd14c52d",
+      "input_surfaces": [
+        "redirect_uri parameter",
+        "trusted proxy page",
+        "postMessage handler",
+        "access_token URL fragment",
+        "callback URL path traversal"
+      ],
+      "bountyforge_artifacts": [
+        "burp_requests.jsonl",
+        "burp_requests_pretty.txt",
+        "burp_urls.txt",
+        "burp_params.txt",
+        "burp_auth_flows.txt",
+        "burp_interesting_responses.txt",
+        "browser extension page capture: DOM, storage, cookies when enabled",
+        "response headers: Location, Set-Cookie, Referrer-Policy, CSP"
+      ],
+      "method_tags": [
+        "oauth",
+        "implicit-flow",
+        "proxy-page",
+        "postmessage",
+        "access-token-leak",
+        "redirect_uri-path-traversal",
+        "web-message"
+      ],
+      "official_solution_url": "https://portswigger.net/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-a-proxy-page",
+      "path": "/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-a-proxy-page",
+      "payload_shapes": [
+        "Identify a trusted proxy page or callback path that relays the OAuth fragment with postMessage or similar client-side logic.",
+        "Use redirect_uri path traversal only in a lab/authorized setup to route the token fragment through that proxy page to a controlled receiver."
+      ],
+      "primary_method": "oauth-token-leak-via-proxy-page-postmessage",
+      "solution_read": true,
+      "solution_step_count": 9,
+      "title": "Stealing OAuth access tokens via a proxy page",
+      "url": "https://portswigger.net/web-security/oauth/lab-oauth-stealing-oauth-access-tokens-via-a-proxy-page",
+      "validation_checks": [
+        "Use only labs, owned accounts, or explicitly authorized OAuth clients/providers.",
+        "Capture the full authorization flow: initial authorize request, redirects, callback, token exchange or fragment delivery, and final account-binding request.",
+        "Compare two accounts where needed: attacker account and victim/second test account.",
+        "Confirm impact by proving account switch, token disclosure to a controlled endpoint, or server-side fetch to a controlled URL.",
+        "Preserve state, nonce, redirect_uri, client_id, scope, response_type, and code/access_token evidence in the report.",
+        "Confirm the proxy page receives the access_token fragment after OAuth redirect.",
+        "Confirm the page relays the token to a controllable origin or window without strict origin checks."
+      ]
+    }
+  ],
+  "methodology_groups": {
+    "implicit-flow-client-side-email-trust-bypass": [
+      "Authentication bypass via OAuth implicit flow"
+    ],
+    "missing-state-forced-oauth-profile-linking": [
+      "Forced OAuth profile linking"
+    ],
+    "oauth-token-leak-via-proxy-page-postmessage": [
+      "Stealing OAuth access tokens via a proxy page"
+    ],
+    "oauth-token-theft-via-open-redirect-chain": [
+      "Stealing OAuth access tokens via an open redirect"
+    ],
+    "openid-dynamic-client-registration-logo-uri-ssrf": [
+      "SSRF via OpenID dynamic client registration"
+    ],
+    "weak-redirect-uri-code-theft-account-hijack": [
+      "OAuth account hijacking via redirect_uri"
+    ]
+  },
+  "solutions_read": 6,
+  "source": "https://portswigger.net/web-security/oauth"
+}
