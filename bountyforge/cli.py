@@ -41,6 +41,7 @@ from datetime import datetime
 from .display import banner, log, section, progress_bar, CY, G, Y, R, M, B, W, BR, DM, RS
 from .fetcher import JSFetcher
 from .analyzer import JSAnalyzer
+from . import ai_triage
 from .deobfuscator import deobfuscate_content
 from .reporter import print_results, save_report
 from .exploit_engine import ExploitEngine, findings_to_dicts, summarize_findings
@@ -2741,6 +2742,22 @@ def _redact_checkpoint_value(value):
     return f"{value[:6]}...{value[-4:]} [REDACTED]"
 
 
+
+def _apply_ai_triage(all_results):
+    """Relabel secret findings with the triage model when --ai-triage (or its env var) is set."""
+    if not ai_triage.is_enabled():
+        return
+    section("AI TRIAGE")
+    log("INFO", f"Asking the triage model at {CY}{os.environ[ai_triage.URL_ENV]}{RS}")
+    labelled, failed = ai_triage.triage_results(all_results)
+    counts = collections.Counter(
+        s["ai_label"] for r in all_results for s in r.get("secrets", []) if s.get("ai_label")
+    )
+    summary = ", ".join(f"{label} {counts[label]}" for label in ai_triage.LABELS if counts[label])
+    log("OK", f"AI triage labelled {G}{BR}{labelled}{RS} findings ({summary or 'none'})")
+    if failed:
+        log("WARN", f"{failed} findings kept their rule verdict: the model gave no label")
+
 def _env_wants_raw_secrets():
     """Return True when the operator explicitly asks for local raw secret output."""
     value = os.environ.get("BOUNTYFORGE_REDACT_SECRETS", os.environ.get("JSHUNTER_REDACT_SECRETS", "")).strip().lower()
@@ -3160,6 +3177,7 @@ def step_js_analysis(ctx):
             log("INFO", f"Resume mode: skipped {G}{BR}{skipped_before_fetch}{RS} already analyzed JS URLs before fetch")
         if not js_urls and resume_results:
             log("OK", f"Nothing left to fetch/analyze; saving reports from {G}{BR}{len(resume_results)}{RS} checkpoint findings")
+            _apply_ai_triage(resume_results)
             section("SAVING REPORTS")
             json_path, html_path = save_report(resume_results, js_output, target, redact_secrets=redact_secrets)
             log("OK", f"Main JSON report -> {G}{json_path}{RS}")
@@ -3382,6 +3400,7 @@ def step_js_analysis(ctx):
         else:
             exploit_dicts = []
 
+        _apply_ai_triage(all_results)
         section("SAVING REPORTS")
         Path(js_output).mkdir(parents=True, exist_ok=True)
         json_path, html_path = save_report(all_results, js_output, target, redact_secrets=redact_secrets)
@@ -3516,6 +3535,10 @@ def _build_arg_parser():
     parser.add_argument("--verbose", action="store_true", help="Print detailed findings")
     parser.add_argument("--no-exploit-engine", action="store_true", help="Skip exploit-indicator pattern checks")
     parser.add_argument("--no-redact-secrets", action="store_true", help="Save raw secrets in reports")
+    parser.add_argument("--ai-triage", nargs="?", const=ai_triage.DEFAULT_URL, default="",
+                        help="Label secret findings with the BountyForge triage model at this OpenAI-compatible URL "
+                             f"(default {ai_triage.DEFAULT_URL}); use a server you control")
+    parser.add_argument("--ai-triage-model", default="", help=f"Model name on the triage server (default {ai_triage.DEFAULT_MODEL})")
     parser.add_argument("--check-tools", action="store_true", help="Show external tool availability and exit")
     parser.add_argument("--hacktricks-path", default="~/hacktricks/src", help="Path to HackTricks src or repo root")
     parser.add_argument("--methodology-list", action="store_true", help="List local HackTricks category coverage")
@@ -4139,6 +4162,7 @@ def _run_cli_analysis(args):
             }, indent=2, default=str))
             log("OK", f"Exploit indicators -> {G}{exploit_path}{RS}")
 
+    _apply_ai_triage(all_results)
     section("SAVING REPORTS")
     json_path, html_path = save_report(
         all_results,
@@ -4176,6 +4200,10 @@ def main():
     interactive_use_hacktricks = None
     if len(sys.argv) > 1:
         args = _build_arg_parser().parse_args()
+        if args.ai_triage:
+            os.environ[ai_triage.URL_ENV] = args.ai_triage
+        if args.ai_triage_model:
+            os.environ[ai_triage.MODEL_ENV] = args.ai_triage_model
         if _run_simple_hacktricks_command(args):
             return
         if _run_kb_cli(args):
