@@ -309,7 +309,7 @@ The author is not responsible for any misuse of this tool.
 
 ## 📄 License
 
-MIT License — Use freely for bug bounty and security research.
+[MIT License](LICENSE) — Use freely for bug bounty and security research.
 # BountyForge v2.3
 
 Authorized bug bounty recon and JavaScript analysis toolkit.
@@ -586,7 +586,3 @@ The guided mode still integrates tools such as `subfinder`, `httpx`, `gau`, `way
 - Every unique URL is flushed immediately to `gau_urls.txt` or `wayback_urls.txt` while the command runs.
 - Press `Ctrl+C` to interrupt a stage. URLs already received remain saved; rerunning that stage resumes from the checkpoint and ignores duplicates.
 - Pressing the Escape key alone does not stop a terminal process; use `Ctrl+C`.
-
----
-
-# Legacy README
